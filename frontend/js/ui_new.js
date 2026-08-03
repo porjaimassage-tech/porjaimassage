@@ -148,12 +148,17 @@ async function handleBookingSubmit(e) {
       const data = await response.json();
       
       if (response.ok) {
-          // Track conversion
+          // Track conversion with GTM (dataLayer)
           window.dataLayer = window.dataLayer || [];
           window.dataLayer.push({
               'event': 'booking_success',
               'service_type': formData.service_type
           });
+
+          // Track conversion with Google Ads (gtag.js)
+          if (typeof gtag === 'function') {
+              gtag('event', 'conversion', {'send_to': 'AW-18361749668/_3I8CP_m6docEKShyLNE'});
+          }
 
           // Show custom success modal with inline styles to ensure it renders correctly
           const modalHtml = `
