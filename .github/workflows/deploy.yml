@@ -25,3 +25,5 @@ jobs:
           cd /home/porjai/thaimassage-production
           # ใช้คำสั่ง docker compose (แบบไม่มีขีด) ซึ่งเป็นมาตรฐานใหม่
           docker compose up -d --build
+          # รีสตาร์ท Nginx เพื่อให้มันเชื่อมต่อกับ IP ใหม่ของ Backend
+          docker compose restart nginx
