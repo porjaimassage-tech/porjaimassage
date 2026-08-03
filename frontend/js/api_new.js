@@ -48,6 +48,7 @@ async function loadServices() {
     });
 
     window.servicesData = data.services;
+    window.slotImagesData = slotImages;
 
     const unitMins = currentLanguage === 'th' ? 'นาที' :
                      currentLanguage === 'en' ? 'min' :
