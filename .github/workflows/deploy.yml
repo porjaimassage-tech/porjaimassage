@@ -23,4 +23,5 @@ jobs:
       - name: Restart Docker Compose
         run: |
           cd /home/porjai/thaimassage-production
-          docker-compose up -d --build
+          # ใช้คำสั่ง docker compose (แบบไม่มีขีด) ซึ่งเป็นมาตรฐานใหม่
+          docker compose up -d --build
