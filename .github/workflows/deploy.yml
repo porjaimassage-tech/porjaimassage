@@ -1,4 +1,4 @@
-﻿name: Deploy to Production
+name: Deploy to Production
 
 on:
   push:
@@ -8,14 +8,17 @@ on:
 jobs:
   deploy:
     name: Auto Deploy
-    # ใช้ self-hosted runner ที่ติดตั้งบน Server จริงของคุณ
     runs-on: self-hosted
     
     steps:
-      - name: Pull latest code
+      - name: Checkout Code
+        uses: actions/checkout@v3
+        
+      - name: Sync to Production Folder
         run: |
-          cd /home/porjai/thaimassage-production
-          git pull origin main
+          # คัดลอกไฟล์ใหม่จาก GitHub ไปทับในโฟลเดอร์โปรเจกต์
+          # (โดยยกเว้นไฟล์ .env เพื่อรักษาค่าคอนฟิกเดิมของเซิร์ฟเวอร์ไว้)
+          rsync -avz --exclude='.git/' --exclude='*.env*' ./ /home/porjai/thaimassage-production/
           
       - name: Restart Docker Compose
         run: |
