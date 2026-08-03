@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Porjai Massage - นวดแผนไทยเพื่อสุขภาพ</title>
+    
+    <!-- Google Fonts: Prompt & Noto Sans (for JP/KR/CN) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Config Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Noto Sans SC', 'Noto Sans KR', 'Noto Sans JP', 'sans-serif'],
+                    },
+                    colors: {
+                        thai: {
+                            base: '#b6d998',      // Pastel Green - Services section
+                            primary: '#5c2100',   // Dark Brown - Primary/Action
+                            dark: '#734413',      // Brown - Dark Text/Footer
+                            accent: '#87682a',    // Golden Brown - Accent/Highlight
+                            light: '#a8b26d',     // Light Olive - Decorative
+                            cream: '#c4ffc8',     // Light Mint - About/Booking sections
+                            olive: '#988d49',     // Olive - Secondary elements
+                            sage: '#b6d998'       // Pastel Green - Alternate bg
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        :root {
+            --hero-bg-url: url('https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        }
+        .hero-bg {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), var(--hero-bg-url);
+            background-size: cover;
+            background-position: center;
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        /* Custom scrollbar for language dropdown if needed */
+        select option {
+            padding: 10px;
+        }
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-thai-base text-gray-700 font-sans antialiased">
+
+    <!-- NAVIGATION BAR -->
+    <nav class="fixed w-full z-50 bg-thai-cream/95 backdrop-blur-sm shadow-sm transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <img id="img-logo" src="" alt="Logo" class="h-10 w-auto hidden">
+                    <i id="logo-icon-fallback" class="fa-solid fa-spa text-thai-primary text-3xl"></i>
+                    <div>
+                        <span class="block text-xl font-bold text-thai-dark leading-none">PORJAI MASSAGE</span>
+                        <span class="text-xs text-thai-primary tracking-widest" data-i18n="nav_subtitle">นวดแผนไทยเพื่อสุขภาพ</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-6 items-center">
+                    <a href="#home" class="text-gray-600 hover:text-thai-primary font-medium transition" data-i18n="nav_home">หน้าแรก</a>
+                    <a href="#about" class="text-gray-600 hover:text-thai-primary font-medium transition" data-i18n="nav_about">เกี่ยวกับเรา</a>
+                    <a href="#services" class="text-gray-600 hover:text-thai-primary font-medium transition" data-i18n="nav_services">บริการ</a>
+                    
+                    <!-- Language Switcher (Desktop) -->
+                    <div class="relative group">
+                        <select id="lang-selector-desktop" onchange="changeLanguage(this.value)" class="bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-thai-primary focus:border-thai-primary block p-2 cursor-pointer">
+                            <option value="th">🇹🇭 ไทย</option>
+                            <option value="en">🇬🇧 English</option>
+                            <option value="zh">🇨🇳 中文</option>
+                            <option value="ko">🇰🇷 한국어</option>
+                            <option value="ja">🇯🇵 日本語</option>
+                        </select>
+                    </div>
+
+                    <a href="#booking" class="bg-thai-primary hover:bg-thai-dark text-white px-5 py-2 rounded-full font-medium transition shadow-md" data-i18n="nav_book">
+                        จองคิวทันที
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center gap-4">
+                    <!-- Language Switcher (Mobile Compact) -->
+                    <select id="lang-selector-mobile" onchange="changeLanguage(this.value)" class="bg-gray-50 border border-gray-200 text-gray-700 text-xs rounded-lg p-1.5 w-20">
+                        <option value="th">🇹🇭 TH</option>
+                        <option value="en">🇬🇧 EN</option>
+                        <option value="zh">🇨🇳 CN</option>
+                        <option value="ko">🇰🇷 KR</option>
+                        <option value="ja">🇯🇵 JP</option>
+                    </select>
+
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-thai-primary focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-thai-cream border-t border-gray-100">
+            <div class="px-4 pt-2 pb-4 space-y-1">
+                <a href="#home" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-thai-primary hover:bg-gray-50 rounded-md" data-i18n="nav_home">หน้าแรก</a>
+                <a href="#about" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-thai-primary hover:bg-gray-50 rounded-md" data-i18n="nav_about">เกี่ยวกับเรา</a>
+                <a href="#services" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-thai-primary hover:bg-gray-50 rounded-md" data-i18n="nav_services">บริการ</a>
+                <a href="#booking" class="block px-3 py-2 text-base font-medium text-thai-primary font-bold" data-i18n="nav_book">จองคิวทันที</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="hero-bg h-screen flex items-center justify-center relative">
+        <div class="text-center text-white px-4 max-w-4xl mx-auto animate-fade-in-up">
+            <h2 class="text-lg md:text-xl font-light tracking-[0.2em] mb-4 text-thai-accent uppercase" data-i18n="hero_subtitle">The Art of Relaxation</h2>
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight" data-i18n="hero_title">คืนความสมดุลให้ร่างกาย<br>ด้วยศาสตร์การนวดไทย</h1>
+            <p class="text-lg md:text-xl text-gray-100 mb-10 font-light max-w-2xl mx-auto" data-i18n="hero_desc">
+                สัมผัสประสบการณ์ความผ่อนคลายเหนือระดับ ท่ามกลางบรรยากาศที่เงียบสงบและการบริการที่ใส่ใจในทุกรายละเอียด
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="#booking" class="bg-thai-accent hover:bg-yellow-600 text-white text-lg px-8 py-3 rounded-full font-semibold transition duration-300 shadow-lg transform hover:scale-105" data-i18n="btn_book_online">
+                    จองคิวออนไลน์
+                </a>
+                <a href="#services" class="border-2 border-white hover:bg-thai-cream hover:text-thai-dark text-white text-lg px-8 py-3 rounded-full font-semibold transition duration-300" data-i18n="btn_view_packages">
+                    ดูแพ็กเกจราคา
+                </a>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <a href="#about" class="text-white opacity-70 hover:opacity-100">
+                <i class="fa-solid fa-chevron-down text-2xl"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="py-20 bg-thai-cream">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="relative">
+                    <div class="absolute -top-4 -left-4 w-24 h-24 bg-thai-light rounded-tl-3xl -z-10"></div>
+                    <img id="img-about" src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Spa Atmosphere" class="rounded-lg shadow-xl w-full h-[400px] object-cover">
+                    <div class="absolute -bottom-4 -right-4 w-24 h-24 bg-thai-primary/20 rounded-br-3xl -z-10"></div>
+                </div>
+                <div>
+                    <!-- หัวข้อย่อย 1 -->
+                    <h3 class="text-thai-primary font-bold tracking-widest uppercase mb-2" data-i18n="about_header">เกี่ยวกับเรา</h3>
+                    <!-- หัวข้อหลัก -->
+                    <h2 id="about-title" class="text-3xl md:text-4xl font-bold text-gray-800 mb-6">Porjai Massage</h2>
+                    <!-- เนื้อหา 1 -->
+                    <p id="about-content-1" class="text-gray-600 mb-6 leading-relaxed" data-i18n="about_content">
+                        เรามุ่งมั่นที่จะสืบสานภูมิปัญญาการนวดแผนไทย ผสมผสานกับการบริการแบบสปาสมัยใหม่ 
+                        เพื่อให้ลูกค้าทุกท่านได้รับการพักผ่อนอย่างแท้จริง ทีมงาน therapist ของเราทุกคนผ่านการอบรม
+                        และมีใบรับรองมาตรฐานวิชาชีพ พร้อมดูแลสุขภาพของคุณด้วยความเชี่ยวชาญ
+                    </p>
+                    <!-- หัวข้อย่อย 2 -->
+                    <h3 id="about-header-2" class="text-thai-primary font-semibold text-lg mb-3 mt-6"></h3>
+                    <!-- เนื้อหา 2 -->
+                    <p id="about-content-2" class="text-gray-600 mb-6 leading-relaxed"></p>
+                    <!-- จุดเด่น 3 ข้อ -->
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center text-gray-700">
+                            <i class="fa-solid fa-certificate text-thai-accent w-8 text-center mr-3 text-xl"></i>
+                            <span data-i18n="about_point_1">Therapist มีใบรับรองกระทรวงสาธารณสุข</span>
+                        </li>
+                        <li class="flex items-center text-gray-700">
+                            <i class="fa-solid fa-leaf text-thai-accent w-8 text-center mr-3 text-xl"></i>
+                            <span data-i18n="about_point_2">ใช้ผลิตภัณฑ์สมุนไพรออร์แกนิก 100%</span>
+                        </li>
+                        <li class="flex items-center text-gray-700">
+                            <i class="fa-solid fa-hand-sparkles text-thai-accent w-8 text-center mr-3 text-xl"></i>
+                            <span data-i18n="about_point_3">สะอาด ปลอดภัย มาตรฐาน SHA Plus+</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES SECTION -->
+    <section id="services" class="py-20 bg-thai-base">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h3 class="text-thai-primary font-bold tracking-widest uppercase mb-2" data-i18n="service_header">บริการของเรา</h3>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800" data-i18n="service_title">แพ็กเกจแนะนำ</h2>
+                <div class="w-24 h-1 bg-thai-accent mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <div id="services-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Services will be loaded dynamically from API -->
+                <div class="col-span-full text-center py-8 text-gray-500">
+                    <i class="fa-solid fa-spinner fa-spin text-3xl mb-2"></i>
+                    <p>กำลังโหลดบริการ...</p>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <button class="text-thai-primary font-semibold border border-thai-primary px-8 py-3 rounded-full hover:bg-thai-primary hover:text-white transition duration-300" data-i18n="btn_all_services">
+                    ดูบริการทั้งหมด
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOOKING SECTION -->
+    <section id="booking" class="py-20 bg-thai-cream relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-1/3 h-full bg-thai-light -skew-x-12 opacity-50 -z-10 hidden lg:block"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <!-- Contact Info -->
+                <div>
+                    <h3 class="text-thai-primary font-bold tracking-widest uppercase mb-2" data-i18n="contact_header">ติดต่อจองคิว</h3>
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-8" data-i18n="contact_title">แวะมาผ่อนคลายกับเรา</h2>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start">
+                            <div class="bg-thai-light p-3 rounded-lg text-thai-primary mr-4">
+                                <i class="fa-solid fa-location-dot text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-800" data-i18n="lbl_address">ที่อยู่</h4>
+                                <p class="text-gray-600" data-i18n="txt_address">กรุณาอัปเดตที่อยู่จากเว็บไซต์ porjaimassage.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-thai-light p-3 rounded-lg text-thai-primary mr-4">
+                                <i class="fa-solid fa-phone text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-800" data-i18n="lbl_phone">เบอร์โทรศัพท์</h4>
+                                <p class="text-gray-600" data-i18n="txt_phone">กรุณาอัปเดตเบอร์โทรศัพท์จากเว็บไซต์ porjaimassage.com</p>
+                                <p class="text-sm text-thai-primary mt-1" data-i18n="txt_opening_hours">เปิดบริการทุกวัน 10:00 - 22:00 น.</p>
+                            </div>
+                        </div>
+
+                        <!-- LINE & WeChat QR Codes - 2 Columns -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- LINE QR Code -->
+                            <div class="flex items-start">
+                                <div class="bg-thai-light p-3 rounded-lg text-thai-primary mr-4">
+                                    <i class="fa-brands fa-line text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-gray-800">LINE Official</h4>
+                                    <p class="text-gray-600" data-i18n="txt_line">กรุณาอัปเดต LINE ID จากเว็บไซต์ porjaimassage.com</p>
+                                    <div id="qrcode-line-container" class="mt-3 hidden">
+                                        <img id="qrcode-line-display" src="" alt="LINE QR Code" class="max-w-full w-48 h-auto rounded-lg border border-gray-200 shadow-md">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- WeChat QR Code -->
+                            <div class="flex items-start">
+                                <div class="bg-thai-light p-3 rounded-lg text-thai-primary mr-4">
+                                    <i class="fa-brands fa-weixin text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-gray-800">WeChat</h4>
+                                    <p class="text-gray-600">ติดต่อผ่าน WeChat</p>
+                                    <div id="qrcode-wechat-container" class="mt-3 hidden">
+                                        <img id="qrcode-wechat-display" src="" alt="WeChat QR Code" class="max-w-full w-48 h-auto rounded-lg border border-gray-200 shadow-md">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Google Map -->
+                    <div class="mt-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4" data-i18n="lbl_map">แผนที่</h3>
+                        <div id="google-map-container" class="w-full h-96 rounded-xl overflow-hidden shadow-lg">
+                            <iframe 
+                                id="google-map-iframe"
+                                src=""
+                                width="100%" 
+                                height="100%" 
+                                style="border:0;" 
+                                allowfullscreen="" 
+                                loading="lazy" 
+                                referrerpolicy="no-referrer-when-downgrade"
+                                class="hidden"
+                            ></iframe>
+                            <div id="map-placeholder" class="bg-gray-200 h-full flex items-center justify-center text-gray-500">
+                                <div class="text-center">
+                                    <i class="fa-solid fa-map text-4xl mb-2"></i>
+                                    <p data-i18n="txt_map_placeholder">กรุณาเพิ่ม Google Maps Link ในหน้า Admin</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-8">
+                    <!-- Booking Form -->
+                    <div class="bg-thai-sage p-6 rounded-2xl shadow-xl border border-thai-olive/30">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6" data-i18n="form_title">ฟอร์มจองคิวออนไลน์</h3>
+                        
+                        <!-- Success Message -->
+                        <div id="booking-success" class="hidden mb-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fa-solid fa-check-circle text-green-600 mr-2"></i>
+                                <p class="text-green-800 font-medium" id="success-message"></p>
+                            </div>
+                        </div>
+
+                        <!-- Error Message -->
+                        <div id="booking-error" class="hidden mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fa-solid fa-exclamation-circle text-red-600 mr-2"></i>
+                                <p class="text-red-800 font-medium" id="error-message"></p>
+                            </div>
+                        </div>
+
+                        <form id="booking-form" class="space-y-5">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="form_name">ชื่อ-นามสกุล</label>
+                                    <input type="text" id="full_name" name="full_name" class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-thai-primary focus:bg-thai-cream focus:outline-none transition" required>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="form_phone">เบอร์โทรศัพท์</label>
+                                    <input type="tel" id="phone_number" name="phone_number" class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-thai-primary focus:bg-thai-cream focus:outline-none transition" required>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="form_service">บริการที่สนใจ</label>
+                                <select id="service_type" name="service_type" class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-thai-primary focus:bg-thai-cream focus:outline-none transition" required>
+                                    <option value="" data-i18n="opt_select">เลือกบริการ...</option>
+                                    <option value="svc_1_title" data-i18n="svc_1_title">นวดแผนไทยตำรับหลวง</option>
+                                    <option value="svc_2_title" data-i18n="svc_2_title">นวดน้ำมันอโรมา</option>
+                                    <option value="svc_3_title" data-i18n="svc_3_title">นวดเท้าเพื่อสุขภาพ</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="form_date">วันที่ต้องการ</label>
+                                    <input type="date" id="booking_date" name="booking_date" class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-thai-primary focus:bg-thai-cream focus:outline-none transition" required min="">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="form_time">เวลา</label>
+                                    <input type="time" id="booking_time" name="booking_time" class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-thai-primary focus:bg-thai-cream focus:outline-none transition" required>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2" data-i18n="form_note">หมายเหตุเพิ่มเติม</label>
+                                <textarea id="notes" name="notes" class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-thai-primary focus:bg-thai-cream focus:outline-none transition h-24"></textarea>
+                            </div>
+
+                            <button type="submit" id="submit-btn" class="w-full bg-thai-primary hover:bg-thai-dark text-white font-bold py-3.5 rounded-lg shadow-md hover:shadow-lg transition duration-300 transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed" data-i18n="btn_confirm_booking">
+                                ยืนยันการจอง
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Google Reviews -->
+                    <div class="bg-thai-sage p-6 rounded-2xl shadow-xl border border-thai-olive/30">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-gray-800 flex items-center">
+                                <i class="fa-brands fa-google text-thai-primary mr-2"></i>
+                                <span data-i18n="review_title">รีวิวจาก Google</span>
+                            </h3>
+                            <div class="flex items-center text-thai-accent">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star-half-stroke"></i>
+                                <span class="ml-2 font-bold text-gray-800">4.8</span>
+                                <span class="ml-1 text-gray-500 text-sm">(200+ reviews)</span>
+                            </div>
+                        </div>
+                        
+                        <div id="google-reviews" class="space-y-4">
+                            <!-- Review 1 -->
+                            <div class="bg-thai-cream/50 p-4 rounded-xl">
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 bg-thai-primary rounded-full flex items-center justify-center text-white font-bold mr-3">
+                                        ส
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center justify-between">
+                                            <h4 class="font-semibold text-gray-800">สมชาย ใจดี</h4>
+                                            <div class="text-thai-accent text-sm">
+                                                <i class="fa-solid fa-star"></i>
+                                                <i class="fa-solid fa-star"></i>
+                                                <i class="fa-solid fa-star"></i>
+                                                <i class="fa-solid fa-star"></i>
+                                                <i class="fa-solid fa-star"></i>
+                                            </div>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mt-1">บริการดีมาก นวดสบายมาก พนักงานใจดี จะกลับมาอีกแน่นอนครับ 👍</p>
+                                        <p class="text-gray-400 text-xs mt-2">2 สัปดาห์ที่แล้ว</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Review 2 -->
+                            <div class="bg-thai-cream/50 p-4 rounded-xl">
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 bg-thai-olive rounded-full flex items-center justify-center text-white font-bold mr-3">
+                                        M
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center justify-between">
+                                            <h4 class="font-semibold text-gray-800">Miki Tanaka</h4>
+                                            <div class="text-thai-accent text-sm">
+                                                <i class="fa-solid fa-star"></i>
+                                                <i class="fa-solid fa-star"></i>
+                                                <i class="fa-solid fa-star"></i>
+                                                <i class="fa-solid fa-star"></i>
+                                                <i class="fa-solid fa-star"></i>
+                                            </div>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mt-1">とても素晴らしいマッサージでした。スタッフも親切で、また来たいです！</p>
+                                        <p class="text-gray-400 text-xs mt-2">1 เดือนที่แล้ว</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Review 3 -->
+                            <div class="bg-thai-cream/50 p-4 rounded-xl">
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 bg-thai-accent rounded-full flex items-center justify-center text-white font-bold mr-3">
+                                        王
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center justify-between">
+                                            <h4 class="font-semibold text-gray-800">王小明</h4>
+                                            <div class="text-thai-accent text-sm">
+                                                <i class="fa-solid fa-star"></i>
+                                                <i class="fa-solid fa-star"></i>
+                                                <i class="fa-solid fa-star"></i>
+                                                <i class="fa-solid fa-star"></i>
+                                                <i class="fa-solid fa-star-half-stroke"></i>
+                                            </div>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mt-1">服务很好，按摩师很专业。环境很干净舒适，价格也合理。推荐！</p>
+                                        <p class="text-gray-400 text-xs mt-2">1 เดือนที่แล้ว</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <a href="https://www.google.com/maps" target="_blank" class="mt-4 inline-flex items-center text-thai-primary hover:text-thai-dark font-medium text-sm transition">
+                            <span data-i18n="btn_see_all_reviews">ดูรีวิวทั้งหมดบน Google</span>
+                            <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-thai-dark text-white pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12 border-b border-white/10 pb-12">
+                <div>
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="fa-solid fa-spa text-thai-accent text-2xl"></i>
+                        <span class="text-xl font-bold">PORJAI MASSAGE</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6" data-i18n="footer_desc">
+                        ร้านนวดแผนไทยเพื่อสุขภาพที่ใส่ใจในทุกรายละเอียด 
+                        เพื่อให้คุณได้สัมผัสกับการพักผ่อนที่แท้จริง
+                    </p>
+                    <div id="social-links-footer" class="flex space-x-4 flex-wrap gap-2">
+                        <!-- Social links will be loaded dynamically -->
+                        <a id="social-facebook" href="#" target="_blank" class="hidden w-10 h-10 rounded-full bg-thai-cream/10 flex items-center justify-center hover:bg-thai-accent transition"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a id="social-instagram" href="#" target="_blank" class="hidden w-10 h-10 rounded-full bg-thai-cream/10 flex items-center justify-center hover:bg-thai-accent transition"><i class="fa-brands fa-instagram"></i></a>
+                        <a id="social-line" href="#" target="_blank" class="hidden w-10 h-10 rounded-full bg-thai-cream/10 flex items-center justify-center hover:bg-thai-accent transition"><i class="fa-brands fa-line"></i></a>
+                        <a id="social-wechat" href="#" target="_blank" class="hidden w-10 h-10 rounded-full bg-thai-cream/10 flex items-center justify-center hover:bg-thai-accent transition"><i class="fa-brands fa-weixin"></i></a>
+                        <a id="social-douyin" href="#" target="_blank" class="hidden w-10 h-10 rounded-full bg-thai-cream/10 flex items-center justify-center hover:bg-thai-accent transition"><i class="fa-brands fa-tiktok"></i></a>
+                        <a id="social-whatsapp" href="#" target="_blank" class="hidden w-10 h-10 rounded-full bg-thai-cream/10 flex items-center justify-center hover:bg-thai-accent transition"><i class="fa-brands fa-whatsapp"></i></a>
+                        <a id="social-youtube" href="#" target="_blank" class="hidden w-10 h-10 rounded-full bg-thai-cream/10 flex items-center justify-center hover:bg-thai-accent transition"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-6 text-white" data-i18n="footer_links">ลิงก์ด่วน</h4>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li><a href="#home" class="hover:text-thai-accent transition" data-i18n="nav_home">หน้าแรก</a></li>
+                        <li><a href="#services" class="hover:text-thai-accent transition" data-i18n="nav_services">บริการและราคา</a></li>
+                        <li><a href="#booking" class="hover:text-thai-accent transition" data-i18n="nav_book">จองคิว</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-bold mb-6 text-white" data-i18n="footer_news">รับข่าวสารโปรโมชั่น</h4>
+                    <p class="text-gray-400 text-sm mb-4" data-i18n="footer_news_desc">สมัครรับข่าวสารเพื่อไม่พลาดส่วนลดพิเศษประจำเดือน</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Email" class="bg-thai-cream/10 border-none rounded-l-lg px-4 py-2 text-white w-full focus:ring-1 focus:ring-thai-accent outline-none">
+                        <button class="bg-thai-accent hover:bg-yellow-600 px-4 py-2 rounded-r-lg font-semibold transition" data-i18n="btn_send">ส่ง</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center text-gray-500 text-sm">
+                <p>&copy; 2024 Porjai Massage. All rights reserved.</p>
+            </div>
+        </div>

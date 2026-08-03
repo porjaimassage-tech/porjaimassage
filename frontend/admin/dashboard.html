@@ -1,0 +1,3256 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Thai Massage</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts for Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Kanit:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        thai: {
+                            primary: '#4A6C56',
+                            dark: '#2C3E33',
+                            accent: '#D4AF37',
+                            light: '#E8EFEA',
+                            base: '#F9F7F2'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Dark mode transitions */
+        *, *::before, *::after {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        /* Toggle switch */
+        .theme-toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        .theme-toggle.light {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .theme-toggle.light::before {
+            transform: translateX(30px);
+            background: #fff9e6;
+        }
+        .theme-toggle .icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            transition: opacity 0.3s ease;
+        }
+        .theme-toggle .moon { left: 8px; opacity: 1; color: #ffd43b; }
+        .theme-toggle .sun { right: 8px; opacity: 0; color: #ff6b6b; }
+        .theme-toggle.light .moon { opacity: 0; }
+        .theme-toggle.light .sun { opacity: 1; }
+        
+        /* Scrollbar styling for dark mode */
+        .dark ::-webkit-scrollbar { width: 8px; height: 8px; }
+        .dark ::-webkit-scrollbar-track { background: #1f2937; }
+        .dark ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        
+        /* ========== DARK MODE COLOR PALETTE (5 Colors) ========== */
+        /* Color 1: Primary Text - Soft Gray (rgb(249, 250, 251)) */
+        .dark .dark\:text-white,
+        .dark [class*="dark:text-white"],
+        .dark *[style*="color: rgb(255, 255, 255)"],
+        .dark *[style*="color: #ffffff"],
+        .dark *[style*="color: #fff"],
+        .dark *[style*="color:white"] {
+            color: rgb(249, 250, 251) !important;
+        }
+        
+        /* Color 2: Secondary Text - Light Gray-Green (rgb(200, 220, 200)) */
+        .dark .text-gray-600 {
+            color: rgb(200, 220, 200) !important;
+        }
+        
+        /* Color 3: Headings & Data Values - Light Green (rgb(180, 240, 140)) */
+        .dark h2.text-2xl.font-bold.dark\:text-white,
+        .dark h2.text-2xl.font-bold[class*="dark:text-white"],
+        .dark h2.text-2xl.font-bold.text-gray-800.dark\:text-white,
+        .dark h2.text-2xl.font-bold.text-gray-800[class*="dark:text-white"],
+        .dark h3.font-bold.dark\:text-white,
+        .dark h3.font-bold[class*="dark:text-white"],
+        .dark h3.font-bold.text-gray-800.dark\:text-white,
+        .dark h3.font-bold.text-gray-800[class*="dark:text-white"],
+        .dark .text-data-value {
+            color: rgb(180, 240, 140) !important;
+        }
+        
+        /* Color 4: Background - Dark Gray (gray-900, gray-800) - Already in Tailwind classes */
+        /* Color 5: Borders - Medium Gray (gray-600, gray-700) - Already in Tailwind classes */
+        
+        /* Thai font support for textareas */
+        textarea[id*="about-content"] {
+            font-family: 'Sarabun', 'Kanit', 'Prompt', 'Sarabun', 'Noto Sans Thai', sans-serif !important;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        /* Ensure UTF-8 encoding for all textareas */
+        textarea {
+            unicode-bidi: embed;
+            direction: ltr;
+        }
+    </style>
+</head>
+<body class="bg-thai-base dark:bg-gray-900 min-h-screen transition-colors duration-300">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-md transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-spa text-thai-primary text-2xl mr-3"></i>
+                    <h1 class="text-xl font-bold text-gray-800 dark:text-white dark:text-white">Admin Dashboard</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Theme Toggle -->
+                    <div class="flex items-center space-x-2">
+                        <span class="text-gray-500 dark:text-white text-sm hidden sm:inline dark:text-white">
+                            <i class="fa-solid fa-moon"></i>
+                        </span>
+                        <div id="theme-toggle" class="theme-toggle light" title="Toggle Dark/Light Mode">
+                            <i class="fa-solid fa-moon icon moon"></i>
+                            <i class="fa-solid fa-sun icon sun"></i>
+                        </div>
+                        <span class="text-gray-500 dark:text-white text-sm hidden sm:inline dark:text-white">
+                            <i class="fa-solid fa-sun"></i>
+                        </span>
+                    </div>
+                    <span id="admin-username" class="text-gray-600 dark:text-white dark:text-white"></span>
+                    <button id="logout-btn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+                        <i class="fa-solid fa-sign-out-alt mr-1"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Menu Tabs -->
+    <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-600 dark:border-gray-700 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8 overflow-x-auto">
+                <button id="tab-bookings" class="tab-button active border-b-2 border-thai-primary py-4 px-1 text-sm font-medium text-thai-primary whitespace-nowrap">
+                    <i class="fa-solid fa-calendar-check mr-2"></i>Bookings
+                </button>
+                <button id="tab-contact" class="tab-button border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 dark:text-white dark:text-white hover:text-gray-700 dark:text-white dark:hover:text-white hover:border-gray-300 whitespace-nowrap">
+                    <i class="fa-solid fa-address-card mr-2"></i>Contact Info
+                </button>
+                <button id="tab-media" class="tab-button border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 dark:text-white dark:text-white hover:text-gray-700 dark:text-white dark:hover:text-white hover:border-gray-300 whitespace-nowrap">
+                    <i class="fa-solid fa-images mr-2"></i>Media Library
+                </button>
+                <button id="tab-services" class="tab-button border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 dark:text-white dark:text-white hover:text-gray-700 dark:text-white dark:hover:text-white hover:border-gray-300 whitespace-nowrap">
+                    <i class="fa-solid fa-spa mr-2"></i>จัดการบริการ
+                </button>
+                <button id="tab-about" class="tab-button border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 dark:text-white dark:text-white hover:text-gray-700 dark:text-white dark:hover:text-white hover:border-gray-300 whitespace-nowrap">
+                    <i class="fa-solid fa-file-lines mr-2"></i>แก้ไขข้อความ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Bookings Tab Content -->
+        <div id="content-bookings">
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="bg-blue-100 dark:bg-blue-900/50 p-3 rounded-lg">
+                        <i class="fa-solid fa-calendar-check text-blue-600 dark:text-blue-400 text-2xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-gray-500 dark:text-white dark:text-white text-sm">Total Bookings</p>
+                        <p id="stat-total" class="text-2xl font-bold text-gray-800 dark:text-white dark:text-white">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="bg-yellow-100 dark:bg-yellow-900/50 p-3 rounded-lg">
+                        <i class="fa-solid fa-clock text-yellow-600 dark:text-yellow-400 text-2xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-gray-500 dark:text-white dark:text-white text-sm">Pending</p>
+                        <p id="stat-pending" class="text-2xl font-bold text-gray-800 dark:text-white dark:text-white">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="bg-green-100 dark:bg-green-900/50 p-3 rounded-lg">
+                        <i class="fa-solid fa-check-circle text-green-600 dark:text-green-400 text-2xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-gray-500 dark:text-white dark:text-white text-sm">Confirmed</p>
+                        <p id="stat-confirmed" class="text-2xl font-bold text-gray-800 dark:text-white dark:text-white">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="bg-red-100 dark:bg-red-900/50 p-3 rounded-lg">
+                        <i class="fa-solid fa-times-circle text-red-600 dark:text-red-400 text-2xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-gray-500 dark:text-white dark:text-white text-sm">Cancelled</p>
+                        <p id="stat-cancelled" class="text-2xl font-bold text-gray-800 dark:text-white dark:text-white">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-gray-700 dark:text-white dark:text-white text-sm font-bold mb-2">Status</label>
+                    <select id="filter-status" class="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-thai-primary focus:outline-none">
+                        <option value="">All</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="cancelled">Cancelled</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-white dark:text-white text-sm font-bold mb-2">Date</label>
+                    <input type="date" id="filter-date" class="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-thai-primary focus:outline-none">
+                </div>
+                <div class="flex items-end">
+                    <button id="filter-btn" class="w-full bg-thai-primary hover:bg-thai-dark text-white px-4 py-2 rounded-lg font-medium transition">
+                        <i class="fa-solid fa-filter mr-2"></i>Filter
+                    </button>
+                </div>
+                <div class="flex items-end">
+                    <button id="refresh-btn" class="w-full bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition">
+                        <i class="fa-solid fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookings Table -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-600 dark:border-gray-700">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white dark:text-white">Bookings</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-white dark:text-white uppercase tracking-wider">ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-white dark:text-white uppercase tracking-wider">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-white dark:text-white uppercase tracking-wider">Phone</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-white dark:text-white uppercase tracking-wider">Service</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-white dark:text-white uppercase tracking-wider">Date & Time</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-white dark:text-white uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-white dark:text-white uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-tbody" class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                        <tr>
+                            <td colspan="7" class="px-6 py-4 text-center text-gray-500 dark:text-white dark:text-white">
+                                <i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </div>
+
+        <!-- Media Library Tab Content -->
+        <div id="content-media" class="hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white dark:text-white">
+                        <i class="fa-solid fa-images mr-2 text-thai-primary"></i>Media Library
+                    </h2>
+                    <button id="media-upload-btn" class="px-4 py-2 bg-thai-primary hover:bg-thai-dark text-white rounded-lg font-medium transition">
+                        <i class="fa-solid fa-upload mr-2"></i>Upload File
+                    </button>
+                </div>
+
+                <!-- Upload Modal -->
+                <div id="media-upload-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4">
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xl font-bold text-gray-800 dark:text-white">Upload Media File</h3>
+                                <button id="media-upload-close" class="text-gray-500 dark:text-white hover:text-gray-700 dark:text-white">
+                                    <i class="fa-solid fa-times text-xl"></i>
+                                </button>
+                            </div>
+                            
+                            <form id="media-upload-form" class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">Select File</label>
+                                    <input type="file" id="media-file-input" accept="image/*" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">ตำแหน่งรูป (Image Slot)</label>
+                                    <select id="media-slot" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg">
+                                        <option value="">-- ไม่กำหนดตำแหน่ง --</option>
+                                    </select>
+                                    <p class="text-xs text-gray-500 dark:text-white mt-1">เลือกตำแหน่งที่จะแสดงรูปบนเว็บไซต์</p>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">Category</label>
+                                    <input type="text" id="media-category" placeholder="e.g., QR Code, Banner, Gallery" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">Description</label>
+                                    <textarea id="media-description" rows="2" placeholder="คำอธิบายรูป..." class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg"></textarea>
+                                </div>
+                                
+                                <div id="media-upload-preview" class="hidden mb-4">
+                                    <img id="media-preview-img" src="" alt="Preview" class="max-w-full max-h-48 rounded-lg border border-gray-200 dark:border-gray-600">
+                                </div>
+                                
+                                <div class="flex justify-end space-x-3">
+                                    <button type="button" id="media-upload-cancel" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 dark:text-white hover:bg-gray-50">
+                                        ยกเลิก
+                                    </button>
+                                    <button type="submit" class="px-4 py-2 bg-thai-primary hover:bg-thai-dark text-white rounded-lg">
+                                        <i class="fa-solid fa-upload mr-2"></i>อัปโหลด
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Media Modal -->
+                <div id="media-edit-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-lg w-full mx-4">
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xl font-bold text-gray-800 dark:text-white">
+                                    <i class="fa-solid fa-edit mr-2 text-thai-primary"></i>แก้ไขข้อมูลรูป
+                                </h3>
+                                <button id="media-edit-close" class="text-gray-500 dark:text-white hover:text-gray-700 dark:text-white">
+                                    <i class="fa-solid fa-times text-xl"></i>
+                                </button>
+                            </div>
+                            
+                            <form id="media-edit-form" class="space-y-4">
+                                <input type="hidden" id="edit-media-id">
+                                
+                                <!-- Preview -->
+                                <div class="text-center mb-4">
+                                    <img id="edit-media-preview" src="" alt="Preview" class="max-w-full max-h-40 rounded-lg border border-gray-200 dark:border-gray-600 mx-auto">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                                        <i class="fa-solid fa-tag mr-1"></i>ชื่อไฟล์ (Display Name)
+                                    </label>
+                                    <input type="text" id="edit-filename" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg" placeholder="ชื่อที่จะแสดง">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                                        <i class="fa-solid fa-map-pin mr-1"></i>ตำแหน่งรูป (Image Slot)
+                                    </label>
+                                    <select id="edit-slot" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg">
+                                        <option value="">-- ไม่กำหนดตำแหน่ง --</option>
+                                    </select>
+                                    <p class="text-xs text-gray-500 dark:text-white mt-1">เมื่อกำหนดตำแหน่ง รูปจะแสดงในตำแหน่งนั้นบนเว็บไซต์</p>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                                        <i class="fa-solid fa-folder mr-1"></i>Category
+                                    </label>
+                                    <input type="text" id="edit-category" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg" placeholder="e.g., QR Code, Banner, Gallery">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                                        <i class="fa-solid fa-align-left mr-1"></i>Description
+                                    </label>
+                                    <textarea id="edit-description" rows="2" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg" placeholder="คำอธิบายรูป..."></textarea>
+                                </div>
+                                
+                                <div class="flex justify-end space-x-3 pt-2">
+                                    <button type="button" id="media-edit-cancel" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 dark:text-white hover:bg-gray-50">
+                                        ยกเลิก
+                                    </button>
+                                    <button type="submit" class="px-4 py-2 bg-thai-primary hover:bg-thai-dark text-white rounded-lg">
+                                        <i class="fa-solid fa-save mr-2"></i>บันทึก
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div>
+                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">Search</label>
+                        <input type="text" id="media-search" placeholder="Search files..." class="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-thai-primary focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">Category</label>
+                        <select id="media-filter-category" class="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-thai-primary focus:outline-none">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">File Type</label>
+                        <select id="media-filter-type" class="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 focus:border-thai-primary focus:outline-none">
+                            <option value="">All Types</option>
+                            <option value="jpg">JPG</option>
+                            <option value="jpeg">JPEG</option>
+                            <option value="png">PNG</option>
+                            <option value="gif">GIF</option>
+                            <option value="webp">WebP</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button id="media-filter-btn" class="w-full bg-thai-primary hover:bg-thai-dark text-white px-4 py-2 rounded-lg font-medium transition">
+                            <i class="fa-solid fa-filter mr-2"></i>Filter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Success/Error Messages -->
+                <div id="media-success" class="hidden mb-4 p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg">
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-check-circle text-green-600 dark:text-green-400 mr-2"></i>
+                        <p class="text-green-800 dark:text-green-200 font-medium" id="media-success-text"></p>
+                    </div>
+                </div>
+
+                <div id="media-error" class="hidden mb-4 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg">
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-exclamation-circle text-red-600 dark:text-red-400 mr-2"></i>
+                        <p class="text-red-800 dark:text-red-200 font-medium" id="media-error-text"></p>
+                    </div>
+                </div>
+
+                <!-- Bulk Actions Bar -->
+                <div id="media-bulk-actions" class="hidden mb-4 p-4 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" id="media-select-all" class="w-4 h-4 text-thai-primary rounded border-gray-300 focus:ring-thai-primary">
+                                <span class="ml-2 text-sm text-gray-700 dark:text-white">เลือกทั้งหมด</span>
+                            </label>
+                            <span id="media-selected-count" class="text-sm text-blue-700 font-medium">เลือกแล้ว 0 รายการ</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="bulk-category-select" class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:border-thai-primary focus:outline-none">
+                                <option value="">เปลี่ยน Category...</option>
+                            </select>
+                            <button id="bulk-change-category" class="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition disabled:opacity-50" disabled>
+                                <i class="fa-solid fa-folder mr-1"></i>เปลี่ยน
+                            </button>
+                            <button id="bulk-delete" class="px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-medium transition disabled:opacity-50" disabled>
+                                <i class="fa-solid fa-trash mr-1"></i>ลบที่เลือก
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Media Grid -->
+                <div id="media-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                    <div class="col-span-full text-center text-gray-500 dark:text-white py-8">
+                        <i class="fa-solid fa-spinner fa-spin text-3xl mb-2"></i>
+                        <p>Loading media files...</p>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div id="media-pagination" class="mt-6 flex justify-center items-center space-x-2 hidden">
+                    <button id="media-prev" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <span id="media-page-info" class="px-4 py-2 text-gray-700 dark:text-white"></span>
+                    <button id="media-next" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Info Tab Content -->
+        <div id="content-contact" class="hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">
+                    <i class="fa-solid fa-address-card mr-2 text-thai-primary"></i>แก้ไขข้อมูลติดต่อ
+                </h2>
+                
+                <!-- Success Message -->
+                <div id="contact-success" class="hidden mb-4 p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg">
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-check-circle text-green-600 dark:text-green-400 mr-2"></i>
+                        <p class="text-green-800 dark:text-green-200 font-medium">อัปเดตข้อมูลสำเร็จ!</p>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <div id="contact-error" class="hidden mb-4 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg">
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-exclamation-circle text-red-600 dark:text-red-400 mr-2"></i>
+                        <p class="text-red-800 dark:text-red-200 font-medium" id="contact-error-text"></p>
+                    </div>
+                </div>
+
+                <!-- Language Selector -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">เลือกภาษา</label>
+                    <select id="contact-lang-select" class="w-full md:w-64 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-thai-primary focus:outline-none">
+                        <option value="th">🇹🇭 ไทย</option>
+                        <option value="en">🇬🇧 English</option>
+                        <option value="zh">🇨🇳 中文</option>
+                        <option value="ko">🇰🇷 한국어</option>
+                        <option value="ja">🇯🇵 日本語</option>
+                    </select>
+                </div>
+
+                <!-- Contact Information Form -->
+                <div class="space-y-6">
+                    <!-- Address -->
+                    <div>
+                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                            <i class="fa-solid fa-location-dot mr-2 text-thai-primary"></i>ที่อยู่ (Address)
+                        </label>
+                        <textarea 
+                            id="contact-address" 
+                            rows="3"
+                            class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 dark:border-gray-600 focus:border-thai-primary focus:bg-white focus:outline-none transition"
+                            placeholder="กรุณากรอกที่อยู่..."
+                        ></textarea>
+                        <p class="text-xs text-gray-500 dark:text-white mt-1">สามารถใช้ &lt;br&gt; สำหรับขึ้นบรรทัดใหม่</p>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div>
+                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                            <i class="fa-solid fa-phone mr-2 text-thai-primary"></i>เบอร์โทรศัพท์ (Phone Number)
+                        </label>
+                        <input 
+                            type="text" 
+                            id="contact-phone" 
+                            class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 dark:border-gray-600 focus:border-thai-primary focus:bg-white focus:outline-none transition"
+                            placeholder="กรุณากรอกเบอร์โทรศัพท์..."
+                        >
+                    </div>
+
+                    <!-- LINE Official -->
+                    <div>
+                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                            <i class="fa-brands fa-line mr-2 text-thai-primary"></i>LINE Official ID
+                        </label>
+                        <input 
+                            type="text" 
+                            id="contact-line" 
+                            class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 dark:border-gray-600 focus:border-thai-primary focus:bg-white focus:outline-none transition"
+                            placeholder="กรุณากรอก LINE ID..."
+                        >
+                    </div>
+
+                    <!-- Opening Hours -->
+                    <div>
+                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                            <i class="fa-solid fa-clock mr-2 text-thai-primary"></i>เวลาทำการ (Opening Hours)
+                        </label>
+                        <input 
+                            type="text" 
+                            id="contact-hours" 
+                            class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 dark:border-gray-600 focus:border-thai-primary focus:bg-white focus:outline-none transition"
+                            placeholder="เช่น: เปิดบริการทุกวัน 10:00 - 22:00 น."
+                        >
+                    </div>
+
+                    <!-- Google Map Link (ใช้ค่าเดียวกันทุกภาษา) -->
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                            <i class="fa-solid fa-map-location-dot mr-2 text-green-600"></i>Google Map Link
+                            <span class="text-xs font-normal text-green-600 ml-2">(ใช้ร่วมกันทุกภาษา)</span>
+                        </label>
+                        <div class="flex gap-2">
+                            <input 
+                                type="url" 
+                                id="contact-map-link" 
+                                class="flex-1 px-4 py-3 rounded-lg bg-white border border-gray-200 dark:border-gray-600 focus:border-green-500 focus:outline-none transition"
+                                placeholder="https://maps.google.com/..."
+                            >
+                            <button type="button" id="save-map-link-btn" class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition">
+                                <i class="fa-solid fa-save"></i>
+                            </button>
+                        </div>
+                        <p class="text-xs text-green-600 mt-1">วางลิงก์ Google Maps - ค่านี้ใช้ร่วมกันทุกภาษา</p>
+                    </div>
+
+                    <!-- QR Code Section -->
+                    <div class="border-t pt-6 mt-6">
+                        <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">
+                            <i class="fa-solid fa-qrcode mr-2 text-thai-primary"></i>QR Code
+                        </h3>
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                            <p class="text-sm text-blue-700">
+                                <i class="fa-solid fa-info-circle mr-1"></i>
+                                เลือกรูป QR Code จาก Media Library (Category: <strong>QR Code</strong>)
+                            </p>
+                            <p class="text-xs text-blue-600 mt-1">
+                                หากยังไม่มีรูป ให้ไปที่ <strong>Media Library</strong> แล้วอัปโหลดรูป QR Code พร้อมกำหนด Category เป็น "QR Code"
+                            </p>
+                        </div>
+                        
+                        <!-- LINE QR Code -->
+                        <div class="mb-6">
+                            <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                                <i class="fa-brands fa-line mr-2 text-green-500"></i>LINE QR Code
+                            </label>
+                            <div class="flex items-start space-x-4">
+                                <div class="flex-1">
+                                    <div id="qrcode-line-preview" class="mb-3">
+                                        <img id="qrcode-line-img" src="" alt="LINE QR Code" class="max-w-xs max-h-48 rounded-lg border border-gray-200 dark:border-gray-600 shadow-md hidden">
+                                        <p id="qrcode-line-placeholder" class="text-sm text-gray-500 dark:text-white py-4 px-6 bg-gray-100 rounded-lg inline-block">
+                                            <i class="fa-solid fa-image mr-2"></i>ยังไม่ได้เลือก QR Code
+                                        </p>
+                                        <p id="qrcode-line-filename" class="text-sm text-green-600 font-medium mt-2 hidden"></p>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button 
+                                            type="button"
+                                            onclick="openMediaSelector('line')"
+                                            class="px-4 py-2 bg-thai-primary hover:bg-thai-dark text-white rounded-lg text-sm font-medium transition"
+                                        >
+                                            <i class="fa-solid fa-images mr-2"></i>เลือกจาก Media Library
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            id="qrcode-line-delete-btn"
+                                            onclick="clearQRCode('line')"
+                                            class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-medium transition hidden"
+                                        >
+                                            <i class="fa-solid fa-trash mr-2"></i>ลบ
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- WeChat QR Code -->
+                        <div>
+                            <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                                <i class="fa-brands fa-weixin mr-2 text-green-600"></i>WeChat QR Code
+                            </label>
+                            <div class="flex items-start space-x-4">
+                                <div class="flex-1">
+                                    <div id="qrcode-wechat-preview" class="mb-3">
+                                        <img id="qrcode-wechat-img" src="" alt="WeChat QR Code" class="max-w-xs max-h-48 rounded-lg border border-gray-200 dark:border-gray-600 shadow-md hidden">
+                                        <p id="qrcode-wechat-placeholder" class="text-sm text-gray-500 dark:text-white py-4 px-6 bg-gray-100 rounded-lg inline-block">
+                                            <i class="fa-solid fa-image mr-2"></i>ยังไม่ได้เลือก QR Code
+                                        </p>
+                                        <p id="qrcode-wechat-filename" class="text-sm text-green-600 font-medium mt-2 hidden"></p>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button 
+                                            type="button"
+                                            onclick="openMediaSelector('wechat')"
+                                            class="px-4 py-2 bg-thai-primary hover:bg-thai-dark text-white rounded-lg text-sm font-medium transition"
+                                        >
+                                            <i class="fa-solid fa-images mr-2"></i>เลือกจาก Media Library
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            id="qrcode-wechat-delete-btn"
+                                            onclick="clearQRCode('wechat')"
+                                            class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-medium transition hidden"
+                                        >
+                                            <i class="fa-solid fa-trash mr-2"></i>ลบ
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Social Media Links Section -->
+                    <div class="border-t pt-6 mt-6">
+                        <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">
+                            <i class="fa-solid fa-share-nodes mr-2 text-thai-primary"></i>Social Media Links
+                        </h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                            <i class="fa-solid fa-info-circle mr-1"></i>
+                            เปิด/ปิด social media ที่ต้องการแสดงในหน้าเว็บ และใส่ลิงก์
+                        </p>
+                        
+                        <div id="social-links-container" class="space-y-4">
+                            <!-- Facebook -->
+                            <div class="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" id="social-facebook-enabled" class="w-5 h-5 text-thai-primary rounded border-gray-300 focus:ring-thai-primary">
+                                </label>
+                                <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white">
+                                    <i class="fa-brands fa-facebook-f text-lg"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-white">Facebook</label>
+                                    <input type="url" id="social-facebook-url" placeholder="https://facebook.com/yourpage" 
+                                        class="w-full mt-1 px-3 py-2 text-sm rounded-lg bg-white dark:bg-gray-600 border border-gray-200 dark:border-gray-500 focus:border-thai-primary focus:outline-none transition">
+                                </div>
+                            </div>
+
+                            <!-- Instagram -->
+                            <div class="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" id="social-instagram-enabled" class="w-5 h-5 text-thai-primary rounded border-gray-300 focus:ring-thai-primary">
+                                </label>
+                                <div class="w-10 h-10 bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 rounded-lg flex items-center justify-center text-white">
+                                    <i class="fa-brands fa-instagram text-lg"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-white">Instagram</label>
+                                    <input type="url" id="social-instagram-url" placeholder="https://instagram.com/yourpage" 
+                                        class="w-full mt-1 px-3 py-2 text-sm rounded-lg bg-white dark:bg-gray-600 border border-gray-200 dark:border-gray-500 focus:border-thai-primary focus:outline-none transition">
+                                </div>
+                            </div>
+
+                            <!-- LINE -->
+                            <div class="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" id="social-line-enabled" class="w-5 h-5 text-thai-primary rounded border-gray-300 focus:ring-thai-primary">
+                                </label>
+                                <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center text-white">
+                                    <i class="fa-brands fa-line text-lg"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-white">LINE</label>
+                                    <input type="url" id="social-line-url" placeholder="https://line.me/yourpage หรือ LINE ID" 
+                                        class="w-full mt-1 px-3 py-2 text-sm rounded-lg bg-white dark:bg-gray-600 border border-gray-200 dark:border-gray-500 focus:border-thai-primary focus:outline-none transition">
+                                </div>
+                            </div>
+
+                            <!-- WeChat -->
+                            <div class="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" id="social-wechat-enabled" class="w-5 h-5 text-thai-primary rounded border-gray-300 focus:ring-thai-primary">
+                                </label>
+                                <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center text-white">
+                                    <i class="fa-brands fa-weixin text-lg"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-white">WeChat</label>
+                                    <input type="text" id="social-wechat-url" placeholder="WeChat ID" 
+                                        class="w-full mt-1 px-3 py-2 text-sm rounded-lg bg-white dark:bg-gray-600 border border-gray-200 dark:border-gray-500 focus:border-thai-primary focus:outline-none transition">
+                                </div>
+                            </div>
+
+                            <!-- Douyin/TikTok -->
+                            <div class="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" id="social-douyin-enabled" class="w-5 h-5 text-thai-primary rounded border-gray-300 focus:ring-thai-primary">
+                                </label>
+                                <div class="w-10 h-10 bg-black rounded-lg flex items-center justify-center text-white">
+                                    <i class="fa-brands fa-tiktok text-lg"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-white">Douyin / TikTok</label>
+                                    <input type="url" id="social-douyin-url" placeholder="https://douyin.com/yourpage หรือ TikTok link" 
+                                        class="w-full mt-1 px-3 py-2 text-sm rounded-lg bg-white dark:bg-gray-600 border border-gray-200 dark:border-gray-500 focus:border-thai-primary focus:outline-none transition">
+                                </div>
+                            </div>
+
+                            <!-- WhatsApp -->
+                            <div class="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" id="social-whatsapp-enabled" class="w-5 h-5 text-thai-primary rounded border-gray-300 focus:ring-thai-primary">
+                                </label>
+                                <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center text-white">
+                                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-white">WhatsApp</label>
+                                    <input type="tel" id="social-whatsapp-url" placeholder="+66812345678" 
+                                        class="w-full mt-1 px-3 py-2 text-sm rounded-lg bg-white dark:bg-gray-600 border border-gray-200 dark:border-gray-500 focus:border-thai-primary focus:outline-none transition">
+                                </div>
+                            </div>
+
+                            <!-- YouTube -->
+                            <div class="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" id="social-youtube-enabled" class="w-5 h-5 text-thai-primary rounded border-gray-300 focus:ring-thai-primary">
+                                </label>
+                                <div class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center text-white">
+                                    <i class="fa-brands fa-youtube text-lg"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <label class="block text-sm font-bold text-gray-700 dark:text-white">YouTube</label>
+                                    <input type="url" id="social-youtube-url" placeholder="https://youtube.com/@yourchannel" 
+                                        class="w-full mt-1 px-3 py-2 text-sm rounded-lg bg-white dark:bg-gray-600 border border-gray-200 dark:border-gray-500 focus:border-thai-primary focus:outline-none transition">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Save Social Links Button -->
+                        <div class="mt-6 flex justify-end">
+                            <button type="button" id="save-social-links-btn" class="px-6 py-2 bg-thai-primary hover:bg-thai-dark text-white rounded-lg font-medium transition">
+                                <i class="fa-solid fa-save mr-2"></i>บันทึก Social Media
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Media Selector Modal for QR Code -->
+                    <div id="media-selector-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
+                            <div class="p-6 border-b">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <h3 class="text-xl font-bold text-gray-800 dark:text-white">
+                                            <i class="fa-solid fa-qrcode mr-2 text-thai-primary"></i>
+                                            เลือก QR Code
+                                        </h3>
+                                        <p class="text-sm text-gray-500 dark:text-white mt-1">เลือกรูป QR Code จาก Media Library (Category: QR Code)</p>
+                                    </div>
+                                    <button id="media-selector-close" class="text-gray-500 dark:text-white hover:text-gray-700 dark:text-white">
+                                        <i class="fa-solid fa-times text-xl"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex-1 overflow-y-auto p-6">
+                                <div id="media-selector-empty" class="hidden col-span-full text-center py-8">
+                                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 inline-block">
+                                        <i class="fa-solid fa-exclamation-triangle text-yellow-500 text-3xl mb-3"></i>
+                                        <p class="text-yellow-800 font-medium mb-2">ไม่พบรูป QR Code</p>
+                                        <p class="text-yellow-700 text-sm mb-4">กรุณาอัปโหลดรูป QR Code ใน Media Library ก่อน<br>และกำหนด Category เป็น "QR Code"</p>
+                                        <button onclick="goToMediaLibrary()" class="px-4 py-2 bg-thai-primary hover:bg-thai-dark text-white rounded-lg text-sm font-medium">
+                                            <i class="fa-solid fa-images mr-2"></i>ไปที่ Media Library
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="media-selector-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                    <div class="col-span-full text-center text-gray-500 dark:text-white py-8">
+                                        <i class="fa-solid fa-spinner fa-spin text-3xl mb-2"></i>
+                                        <p>กำลังโหลด...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Save Button -->
+                    <div class="flex justify-end space-x-4 pt-4">
+                        <button 
+                            id="contact-cancel-btn"
+                            class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 dark:text-white hover:bg-gray-50 transition"
+                        >
+                            ยกเลิก
+                        </button>
+                        <button 
+                            id="contact-save-btn"
+                            class="px-6 py-2 bg-thai-primary hover:bg-thai-dark text-white rounded-lg font-medium transition"
+                        >
+                            <i class="fa-solid fa-save mr-2"></i>บันทึกข้อมูล
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Services Tab Content -->
+        <div id="content-services" class="hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white">
+                        <i class="fa-solid fa-spa mr-2 text-thai-primary"></i>จัดการบริการ
+                    </h2>
+                    <button id="add-service-btn" class="px-4 py-2 bg-thai-primary hover:bg-thai-dark text-white rounded-lg font-medium transition">
+                        <i class="fa-solid fa-plus mr-2"></i>เพิ่มบริการใหม่
+                    </button>
+                </div>
+
+                <!-- Success/Error Messages -->
+                <div id="service-success" class="hidden bg-green-100 dark:bg-green-900/30 border border-green-400 dark:border-green-700 text-green-700 dark:text-green-300 px-4 py-3 rounded mb-4">
+                    <span id="service-success-text"></span>
+                </div>
+                <div id="service-error" class="hidden bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-300 px-4 py-3 rounded mb-4">
+                    <span id="service-error-text"></span>
+                </div>
+
+                <!-- Services List -->
+                <div id="services-list" class="space-y-4">
+                    <div class="text-center py-8 text-gray-500 dark:text-white">
+                        <i class="fa-solid fa-spinner fa-spin text-3xl mb-2"></i>
+                        <p>กำลังโหลด...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add/Edit Service Modal -->
+            <div id="service-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-start justify-center overflow-y-auto pt-4 pb-4">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] flex flex-col">
+                    <!-- Modal Header - Sticky -->
+                    <div class="p-4 border-b border-gray-200 dark:border-gray-700 sticky top-0 bg-white dark:bg-gray-800 rounded-t-lg z-10">
+                        <div class="flex justify-between items-center">
+                            <h3 id="service-modal-title" class="text-xl font-bold text-gray-800 dark:text-white">
+                                <i class="fa-solid fa-spa mr-2 text-thai-primary"></i>เพิ่มบริการใหม่
+                            </h3>
+                            <button id="service-modal-close" class="text-gray-500 hover:text-gray-700 dark:text-white dark:hover:text-white">
+                                <i class="fa-solid fa-times text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Modal Body - Scrollable -->
+                    <div class="p-6 overflow-y-auto flex-1">
+                        
+                        <form id="service-form" class="space-y-6">
+                            <input type="hidden" id="service-id">
+                            
+                            <!-- Thai Content -->
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                <h4 class="font-bold text-blue-800 mb-3"><i class="fa-solid fa-language mr-2"></i>ภาษาไทย (หลัก)</h4>
+                                <div class="grid grid-cols-1 gap-4">
+                                    <div>
+                                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">ชื่อบริการ *</label>
+                                        <input type="text" id="svc-title-th" required class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">รายละเอียด</label>
+                                        <textarea id="svc-desc-th" rows="2" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- English Content -->
+                            <div class="bg-gray-50 border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                                <h4 class="font-bold text-gray-700 dark:text-white mb-3"><i class="fa-solid fa-globe mr-2"></i>English</h4>
+                                <div class="grid grid-cols-1 gap-4">
+                                    <div>
+                                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">Service Name</label>
+                                        <input type="text" id="svc-title-en" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">Description</label>
+                                        <textarea id="svc-desc-en" rows="2" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chinese, Korean & Japanese Content -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <!-- Chinese -->
+                                <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                                    <h4 class="font-bold text-red-700 mb-3"><i class="fa-solid fa-language mr-2"></i>🇨🇳 中文</h4>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">服务名称</label>
+                                            <input type="text" id="svc-title-zh" class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-red-400 focus:outline-none text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">描述</label>
+                                            <textarea id="svc-desc-zh" rows="2" class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-red-400 focus:outline-none text-sm"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Korean -->
+                                <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                                    <h4 class="font-bold text-purple-700 mb-3"><i class="fa-solid fa-language mr-2"></i>🇰🇷 한국어</h4>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">서비스 이름</label>
+                                            <input type="text" id="svc-title-ko" class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-purple-400 focus:outline-none text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">설명</label>
+                                            <textarea id="svc-desc-ko" rows="2" class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-purple-400 focus:outline-none text-sm"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Japanese -->
+                                <div class="bg-pink-50 border border-pink-200 rounded-lg p-4">
+                                    <h4 class="font-bold text-pink-700 mb-3"><i class="fa-solid fa-language mr-2"></i>🇯🇵 日本語</h4>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">サービス名</label>
+                                            <input type="text" id="svc-title-ja" class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-pink-400 focus:outline-none text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">説明</label>
+                                            <textarea id="svc-desc-ja" rows="2" class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-pink-400 focus:outline-none text-sm"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Price & Duration -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                                        <i class="fa-solid fa-clock mr-1"></i>ระยะเวลา
+                                    </label>
+                                    <input type="text" id="svc-duration" placeholder="60/90/120 min" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                                        <i class="fa-solid fa-baht-sign mr-1"></i>ราคา (บาท) *
+                                    </label>
+                                    <input type="number" id="svc-price" required class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                                        <i class="fa-solid fa-tag mr-1"></i>ราคาแสดง
+                                    </label>
+                                    <input type="text" id="svc-price-display" placeholder="450+" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Promotion -->
+                            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                                <h4 class="font-bold text-yellow-800 mb-3"><i class="fa-solid fa-percent mr-2"></i>โปรโมชั่น (ถ้ามี)</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">ราคาโปรโมชั่น (บาท)</label>
+                                        <input type="number" id="svc-promo-price" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">ข้อความโปรโมชั่น</label>
+                                        <input type="text" id="svc-promo-text" placeholder="ลด 20%!" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Options -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                                        <i class="fa-solid fa-image mr-1"></i>รูปภาพ (Slot)
+                                    </label>
+                                    <select id="svc-image-slot" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none">
+                                        <option value="">-- ไม่เลือก --</option>
+                                        <!-- Options loaded dynamically from API -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                                        <i class="fa-solid fa-sort mr-1"></i>ลำดับแสดง
+                                    </label>
+                                    <input type="number" id="svc-sort-order" value="0" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none">
+                                </div>
+                                <div class="flex items-end space-x-4">
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="checkbox" id="svc-is-popular" class="w-5 h-5 text-thai-primary rounded border-gray-300 focus:ring-thai-primary mr-2">
+                                        <span class="text-sm font-medium text-gray-700 dark:text-white">ยอดนิยม</span>
+                                    </label>
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="checkbox" id="svc-is-active" checked class="w-5 h-5 text-thai-primary rounded border-gray-300 focus:ring-thai-primary mr-2">
+                                        <span class="text-sm font-medium text-gray-700 dark:text-white">แสดงผล</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Submit -->
+                            <div class="flex justify-end space-x-3 pt-4 border-t">
+                                <button type="button" id="service-modal-cancel" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 dark:text-white hover:bg-gray-50">
+                                    ยกเลิก
+                                </button>
+                                <button type="submit" class="px-6 py-2 bg-thai-primary hover:bg-thai-dark text-white rounded-lg font-medium">
+                                    <i class="fa-solid fa-save mr-2"></i>บันทึก
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About/Content Text Tab Content -->
+        <div id="content-about" class="hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white">
+                        <i class="fa-solid fa-file-lines mr-2 text-thai-primary"></i>แก้ไขข้อความ
+                    </h2>
+                </div>
+
+                <!-- Success/Error Messages -->
+                <div id="about-success" class="hidden bg-green-100 dark:bg-green-900/30 border border-green-400 dark:border-green-700 text-green-700 dark:text-green-300 px-4 py-3 rounded mb-4">
+                    <span id="about-success-text"></span>
+                </div>
+                <div id="about-error" class="hidden bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-300 px-4 py-3 rounded mb-4">
+                    <span id="about-error-text"></span>
+                </div>
+
+                <!-- Language Selector -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">เลือกภาษา</label>
+                    <select id="about-lang-select" class="w-full md:w-64 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-thai-primary focus:outline-none">
+                        <option value="th">🇹🇭 ภาษาไทย (หลัก)</option>
+                        <option value="en">🇬🇧 English</option>
+                        <option value="zh">🇨🇳 中文 (Chinese)</option>
+                        <option value="ko">🇰🇷 한국어 (Korean)</option>
+                        <option value="ja">🇯🇵 日本語 (Japanese)</option>
+                    </select>
+                </div>
+
+                <!-- About Content Form -->
+                <form id="about-form" class="space-y-6">
+                    <!-- Thai Content -->
+                    <div id="about-content-th" class="about-content-lang">
+                        <label class="block text-gray-700 dark:text-white text-sm font-bold mb-2">
+                            <i class="fa-solid fa-heading mr-2"></i>ข้อความเกี่ยวกับเรา - ภาษาไทย (HTML) <span class="text-red-500">*</span>
+                        </label>
+                        <textarea 
+                            id="about-content-th-text" 
+                            rows="15" 
+                            class="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none dark:bg-gray-700 dark:text-white text-sm"
+                            style="font-family: 'Sarabun', 'Kanit', 'Prompt', 'Sarabun', sans-serif;"
+                            placeholder="<h2>เกี่ยวกับเรา</h2>
+<h1>Porjai Massage</h1>
+<p>เรามุ่งมั่นที่จะสืบสานภูมิปัญญาการนวดแผนไทย...</p>
+<ul>
+  <li>Therapist มีใบรับรองกระทรวงสารารณสุข</li>
+  <li>ใช้ผลิตภัณฑ์สมุนไพรออร์แกนิก 100%</li>
+  <li>สะอาด ปลอดภัย มาตรฐาน SHA Plus+</li>
+</ul>"
+                        ></textarea>
+                        <p class="text-xs text-gray-500 dark:text-white mt-2">
+                            <i class="fa-solid fa-info-circle mr-1"></i>
+                            สามารถใช้ HTML tags เช่น &lt;h1&gt;, &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt;, &lt;em&gt; ได้
+                        </p>
+                    </div>
+
+                    <!-- English Content -->
+                    <div id="about-content-en" class="about-content-lang hidden">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-gray-700 dark:text-white text-sm font-bold">
+                                <i class="fa-solid fa-heading mr-2"></i>About Us Content - English (HTML)
+                            </label>
+                            <button type="button" onclick="autoTranslate('en')" class="text-xs px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded">
+                                <i class="fa-solid fa-language mr-1"></i>แปลอัตโนมัติ
+                            </button>
+                        </div>
+                        <textarea 
+                            id="about-content-en-text" 
+                            rows="15" 
+                            class="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none dark:bg-gray-700 dark:text-white text-sm"
+                            style="font-family: 'Sarabun', 'Kanit', 'Prompt', sans-serif;"
+                            placeholder="<h2>About Us</h2>
+<h1>Porjai Massage</h1>
+<p>We are committed to preserving the wisdom of traditional Thai massage...</p>
+<ul>
+  <li>Therapists are certified by the Ministry of Public Health</li>
+  <li>Uses 100% organic herbal products</li>
+  <li>Clean, safe, SHA Plus+ standard</li>
+</ul>"
+                        ></textarea>
+                        <p class="text-xs text-gray-500 dark:text-white mt-2">
+                            <i class="fa-solid fa-info-circle mr-1"></i>
+                            You can use HTML tags such as &lt;h1&gt;, &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt;, &lt;em&gt;
+                        </p>
+                    </div>
+
+                    <!-- Chinese Content -->
+                    <div id="about-content-zh" class="about-content-lang hidden">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-gray-700 dark:text-white text-sm font-bold">
+                                <i class="fa-solid fa-heading mr-2"></i>关于我们内容 - 中文 (HTML)
+                            </label>
+                            <button type="button" onclick="autoTranslate('zh')" class="text-xs px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded">
+                                <i class="fa-solid fa-language mr-1"></i>自动翻译
+                            </button>
+                        </div>
+                        <textarea 
+                            id="about-content-zh-text" 
+                            rows="15" 
+                            class="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none dark:bg-gray-700 dark:text-white text-sm"
+                            style="font-family: 'Sarabun', 'Kanit', 'Prompt', sans-serif;"
+                            placeholder="<h2>关于我们</h2>
+<h1>Porjai Massage</h1>
+<p>我们致力于传承传统泰式按摩的智慧...</p>
+<ul>
+  <li>治疗师获得公共卫生部认证</li>
+  <li>使用100%有机草药产品</li>
+  <li>清洁、安全、SHA Plus+标准</li>
+</ul>"
+                        ></textarea>
+                        <p class="text-xs text-gray-500 dark:text-white mt-2">
+                            <i class="fa-solid fa-info-circle mr-1"></i>
+                            可以使用HTML标签，如 &lt;h1&gt;, &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt;, &lt;em&gt;
+                        </p>
+                    </div>
+
+                    <!-- Korean Content -->
+                    <div id="about-content-ko" class="about-content-lang hidden">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-gray-700 dark:text-white text-sm font-bold">
+                                <i class="fa-solid fa-heading mr-2"></i>회사 소개 내용 - 한국어 (HTML)
+                            </label>
+                            <button type="button" onclick="autoTranslate('ko')" class="text-xs px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded">
+                                <i class="fa-solid fa-language mr-1"></i>자동 번역
+                            </button>
+                        </div>
+                        <textarea 
+                            id="about-content-ko-text" 
+                            rows="15" 
+                            class="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none dark:bg-gray-700 dark:text-white text-sm"
+                            style="font-family: 'Sarabun', 'Kanit', 'Prompt', sans-serif;"
+                            placeholder="<h2>회사 소개</h2>
+<h1>Porjai Massage</h1>
+<p>우리는 전통 태국 마사지의 지혜를 보존하는 데 전념하고 있습니다...</p>
+<ul>
+  <li>치료사는 보건복지부 인증을 받았습니다</li>
+  <li>100% 유기농 허브 제품 사용</li>
+  <li>깨끗하고 안전하며 SHA Plus+ 표준</li>
+</ul>"
+                        ></textarea>
+                        <p class="text-xs text-gray-500 dark:text-white mt-2">
+                            <i class="fa-solid fa-info-circle mr-1"></i>
+                            &lt;h1&gt;, &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt;, &lt;em&gt; 같은 HTML 태그를 사용할 수 있습니다
+                        </p>
+                    </div>
+
+                    <!-- Japanese Content -->
+                    <div id="about-content-ja" class="about-content-lang hidden">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-gray-700 dark:text-white text-sm font-bold">
+                                <i class="fa-solid fa-heading mr-2"></i>私たちについて - 日本語 (HTML)
+                            </label>
+                            <button type="button" onclick="autoTranslate('ja')" class="text-xs px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded">
+                                <i class="fa-solid fa-language mr-1"></i>自動翻訳
+                            </button>
+                        </div>
+                        <textarea 
+                            id="about-content-ja-text" 
+                            rows="15" 
+                            class="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg focus:border-thai-primary focus:outline-none dark:bg-gray-700 dark:text-white text-sm"
+                            style="font-family: 'Sarabun', 'Kanit', 'Prompt', sans-serif;"
+                            placeholder="<h2>私たちについて</h2>
+<h1>Porjai Massage</h1>
+<p>私たちは伝統的なタイマッサージの知恵を保存することに取り組んでいます...</p>
+<ul>
+  <li>セラピストは厚生労働省の認定を受けています</li>
+  <li>100%オーガニックハーブ製品を使用</li>
+  <li>清潔で安全、SHA Plus+基準</li>
+</ul>"
+                        ></textarea>
+                        <p class="text-xs text-gray-500 dark:text-white mt-2">
+                            <i class="fa-solid fa-info-circle mr-1"></i>
+                            &lt;h1&gt;, &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt;, &lt;em&gt; などのHTMLタグを使用できます
+                        </p>
+                    </div>
+
+                    <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200 dark:border-gray-600">
+                        <button type="button" id="about-reset" class="px-6 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <i class="fa-solid fa-rotate-left mr-2"></i>รีเซ็ต
+                        </button>
+                        <button type="submit" class="px-6 py-2 bg-thai-primary hover:bg-thai-dark text-white rounded-lg font-medium">
+                            <i class="fa-solid fa-save mr-2"></i>บันทึก
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Image Slots Tab Content -->
+    </div>
+
+    <script>
+        const API_BASE_URL = '/api';
+        let authToken = localStorage.getItem('admin_token');
+        let currentPage = 1;
+
+        // Check authentication
+        if (!authToken) {
+            window.location.href = '/admin/login.html';
+        }
+
+        // Set username
+        const adminUser = JSON.parse(localStorage.getItem('admin_user') || '{}');
+        document.getElementById('admin-username').textContent = adminUser.username || 'Admin';
+
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('admin_token');
+            localStorage.removeItem('admin_user');
+            window.location.href = '/admin/login.html';
+        });
+
+        // Load bookings
+        async function loadBookings() {
+            const status = document.getElementById('filter-status').value;
+            const date = document.getElementById('filter-date').value;
+            const tbody = document.getElementById('bookings-tbody');
+
+            try {
+                let url = `${API_BASE_URL}/admin/bookings?page=${currentPage}&limit=50`;
+                if (status) url += `&status=${status}`;
+                if (date) url += `&date=${date}`;
+
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.status === 401 || response.status === 403) {
+                    localStorage.removeItem('admin_token');
+                    localStorage.removeItem('admin_user');
+                    window.location.href = '/admin/login.html';
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Update stats
+                    updateStats(data.bookings);
+
+                    // Render table
+                    if (data.bookings.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500 dark:text-white dark:text-white">No bookings found</td></tr>';
+                    } else {
+                        tbody.innerHTML = data.bookings.map(booking => `
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">#${booking.id}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">${booking.full_name}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-data-value">${booking.phone_number}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-data-value">${booking.service_type}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-data-value">
+                                    ${new Date(booking.booking_date).toLocaleDateString('th-TH')} ${booking.booking_time}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full ${getStatusClass(booking.status)}">
+                                        ${booking.status}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <select onchange="updateStatus(${booking.id}, this.value)" class="text-xs border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded px-2 py-1">
+                                        <option value="pending" ${booking.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                        <option value="confirmed" ${booking.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                                        <option value="cancelled" ${booking.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                                        <option value="completed" ${booking.status === 'completed' ? 'selected' : ''}>Completed</option>
+                                    </select>
+                                    <button onclick="deleteBooking(${booking.id})" class="ml-2 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-red-500">Error loading bookings</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+                tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-red-500">Connection error</td></tr>';
+            }
+        }
+
+        function updateStats(bookings) {
+            document.getElementById('stat-total').textContent = bookings.length;
+            document.getElementById('stat-pending').textContent = bookings.filter(b => b.status === 'pending').length;
+            document.getElementById('stat-confirmed').textContent = bookings.filter(b => b.status === 'confirmed').length;
+            document.getElementById('stat-cancelled').textContent = bookings.filter(b => b.status === 'cancelled').length;
+        }
+
+        function getStatusClass(status) {
+            const classes = {
+                'pending': 'bg-yellow-100 text-yellow-800',
+                'confirmed': 'bg-green-100 text-green-800',
+                'cancelled': 'bg-red-100 text-red-800',
+                'completed': 'bg-blue-100 text-blue-800'
+            };
+            return classes[status] || 'bg-gray-100 text-gray-800 dark:text-white';
+        }
+
+        async function updateStatus(id, status) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/bookings/${id}/status`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ status })
+                });
+
+                if (response.ok) {
+                    loadBookings();
+                } else {
+                    alert('Failed to update status');
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+                alert('Error updating status');
+            }
+        }
+
+        async function deleteBooking(id) {
+            if (!confirm('Are you sure you want to delete this booking?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/bookings/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    loadBookings();
+                } else {
+                    alert('Failed to delete booking');
+                }
+            } catch (error) {
+                console.error('Error deleting booking:', error);
+                alert('Error deleting booking');
+            }
+        }
+
+        // Event listeners
+        document.getElementById('filter-btn').addEventListener('click', () => {
+            currentPage = 1;
+            loadBookings();
+        });
+
+        document.getElementById('refresh-btn').addEventListener('click', () => {
+            loadBookings();
+        });
+
+        // ========== TAB MANAGEMENT ==========
+        const tabBookings = document.getElementById('tab-bookings');
+        const tabContact = document.getElementById('tab-contact');
+        const tabMedia = document.getElementById('tab-media');
+        const tabServices = document.getElementById('tab-services');
+        const tabAbout = document.getElementById('tab-about');
+
+        if (tabBookings) {
+            tabBookings.addEventListener('click', () => {
+                switchTab('bookings');
+            });
+        }
+
+        if (tabContact) {
+            tabContact.addEventListener('click', () => {
+                switchTab('contact');
+            });
+        }
+
+        if (tabMedia) {
+            tabMedia.addEventListener('click', () => {
+                switchTab('media');
+            });
+        }
+
+        if (tabServices) {
+            tabServices.addEventListener('click', () => {
+                switchTab('services');
+            });
+        }
+
+        if (tabAbout) {
+            tabAbout.addEventListener('click', () => {
+                switchTab('about');
+            });
+        }
+
+        function switchTab(tab) {
+            try {
+                // Update tab buttons - remove active state from all
+                document.querySelectorAll('.tab-button').forEach(btn => {
+                    btn.classList.remove('active', 'border-thai-primary', 'text-thai-primary');
+                    btn.classList.add('border-transparent', 'text-gray-500', 'dark:text-white');
+                });
+
+                // Hide all content
+                const contentBookings = document.getElementById('content-bookings');
+                const contentContact = document.getElementById('content-contact');
+                const contentMedia = document.getElementById('content-media');
+                const contentServices = document.getElementById('content-services');
+                const contentAbout = document.getElementById('content-about');
+
+                if (contentBookings) contentBookings.classList.add('hidden');
+                if (contentContact) contentContact.classList.add('hidden');
+                if (contentMedia) contentMedia.classList.add('hidden');
+                if (contentServices) contentServices.classList.add('hidden');
+                if (contentAbout) contentAbout.classList.add('hidden');
+
+                // Show selected tab
+                if (tab === 'bookings') {
+                    const btn = document.getElementById('tab-bookings');
+                    const content = document.getElementById('content-bookings');
+                    if (btn) {
+                        btn.classList.add('active', 'border-thai-primary', 'text-thai-primary');
+                        btn.classList.remove('border-transparent', 'text-gray-500', 'dark:text-white');
+                    }
+                    if (content) content.classList.remove('hidden');
+                } else if (tab === 'contact') {
+                    const btn = document.getElementById('tab-contact');
+                    const content = document.getElementById('content-contact');
+                    if (btn) {
+                        btn.classList.add('active', 'border-thai-primary', 'text-thai-primary');
+                        btn.classList.remove('border-transparent', 'text-gray-500', 'dark:text-white');
+                    }
+                    if (content) content.classList.remove('hidden');
+                    if (typeof loadContactInfo === 'function') loadContactInfo();
+                } else if (tab === 'media') {
+                    const btn = document.getElementById('tab-media');
+                    const content = document.getElementById('content-media');
+                    if (btn) {
+                        btn.classList.add('active', 'border-thai-primary', 'text-thai-primary');
+                        btn.classList.remove('border-transparent', 'text-gray-500', 'dark:text-white');
+                    }
+                    if (content) content.classList.remove('hidden');
+                    if (typeof loadMediaFiles === 'function') loadMediaFiles();
+                    if (typeof loadMediaCategories === 'function') loadMediaCategories();
+                    if (typeof loadImageSlots === 'function') loadImageSlots();
+                } else if (tab === 'services') {
+                    const btn = document.getElementById('tab-services');
+                    const content = document.getElementById('content-services');
+                    if (btn) {
+                        btn.classList.add('active', 'border-thai-primary', 'text-thai-primary');
+                        btn.classList.remove('border-transparent', 'text-gray-500', 'dark:text-white');
+                    }
+                    if (content) content.classList.remove('hidden');
+                    if (typeof loadServices === 'function') loadServices();
+                } else if (tab === 'about') {
+                    const btn = document.getElementById('tab-about');
+                    const content = document.getElementById('content-about');
+                    if (btn) {
+                        btn.classList.add('active', 'border-thai-primary', 'text-thai-primary');
+                        btn.classList.remove('border-transparent', 'text-gray-500', 'dark:text-white');
+                    }
+                    if (content) content.classList.remove('hidden');
+                    if (typeof loadAboutContent === 'function') loadAboutContent();
+                }
+            } catch (error) {
+                console.error('Error switching tab:', error);
+            }
+        }
+
+        // ========== CONTACT INFO MANAGEMENT ==========
+        let currentContactLang = 'th';
+
+        async function loadContactInfo() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/translations/${currentContactLang}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const translations = data.translations;
+
+                    // Populate form
+                    document.getElementById('contact-address').value = translations['txt_address'] || '';
+                    document.getElementById('contact-phone').value = translations['txt_phone'] || '';
+                    document.getElementById('contact-line').value = translations['txt_line'] || '';
+                    document.getElementById('contact-hours').value = translations['txt_opening_hours'] || '';
+                }
+                
+                // Load Google Map Link from site_settings (shared across all languages)
+                await loadGoogleMapLink();
+                
+                // Load social links
+                await loadSocialLinks();
+            } catch (error) {
+                console.error('Error loading contact info:', error);
+            }
+        }
+
+        // Load Google Map Link from site_settings
+        async function loadGoogleMapLink() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/settings/google_map_link`);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('contact-map-link').value = data.value || '';
+                }
+            } catch (error) {
+                console.error('Error loading Google Map link:', error);
+            }
+        }
+
+        // Save Google Map Link
+        document.getElementById('save-map-link-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('save-map-link-btn');
+            const mapLink = document.getElementById('contact-map-link').value.trim();
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/settings/google_map_link`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ value: mapLink })
+                });
+                
+                if (response.ok) {
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    setTimeout(() => {
+                        btn.innerHTML = '<i class="fa-solid fa-save"></i>';
+                    }, 2000);
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-times"></i>';
+                }
+            } catch (error) {
+                console.error('Error saving Google Map link:', error);
+                btn.innerHTML = '<i class="fa-solid fa-times"></i>';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Language selector change
+        document.getElementById('contact-lang-select').addEventListener('change', (e) => {
+            currentContactLang = e.target.value;
+            loadContactInfo();
+        });
+
+        // ========== SOCIAL MEDIA LINKS ==========
+        const socialPlatforms = ['facebook', 'instagram', 'line', 'wechat', 'douyin', 'whatsapp', 'youtube'];
+        
+        // Load social links from settings
+        async function loadSocialLinks() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/settings`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const settings = data.settings || [];
+                    
+                    socialPlatforms.forEach(platform => {
+                        const enabledSetting = settings.find(s => s.setting_key === `social_${platform}_enabled`);
+                        const urlSetting = settings.find(s => s.setting_key === `social_${platform}_url`);
+                        
+                        const enabledCheckbox = document.getElementById(`social-${platform}-enabled`);
+                        const urlInput = document.getElementById(`social-${platform}-url`);
+                        
+                        if (enabledCheckbox && enabledSetting) {
+                            enabledCheckbox.checked = enabledSetting.setting_value === 'true';
+                        }
+                        if (urlInput && urlSetting) {
+                            urlInput.value = urlSetting.setting_value || '';
+                        }
+                    });
+                    
+                    console.log('✅ Social links loaded');
+                }
+            } catch (error) {
+                console.error('Error loading social links:', error);
+            }
+        }
+        
+        // Save social links
+        const saveSocialLinksBtn = document.getElementById('save-social-links-btn');
+        if (saveSocialLinksBtn) {
+            saveSocialLinksBtn.addEventListener('click', async () => {
+            const btn = document.getElementById('save-social-links-btn');
+            const originalText = btn.innerHTML;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังบันทึก...';
+            
+            try {
+                let allSuccess = true;
+                
+                for (const platform of socialPlatforms) {
+                    const enabledCheckbox = document.getElementById(`social-${platform}-enabled`);
+                    const urlInput = document.getElementById(`social-${platform}-url`);
+                    
+                    if (enabledCheckbox && urlInput) {
+                        // Save enabled status
+                        const enabledResponse = await fetch(`${API_BASE_URL}/admin/settings/social_${platform}_enabled`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${authToken}`
+                            },
+                            body: JSON.stringify({ value: enabledCheckbox.checked.toString() })
+                        });
+                        
+                        // Save URL
+                        const urlResponse = await fetch(`${API_BASE_URL}/admin/settings/social_${platform}_url`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${authToken}`
+                            },
+                            body: JSON.stringify({ value: urlInput.value.trim() })
+                        });
+                        
+                        if (!enabledResponse.ok || !urlResponse.ok) {
+                            allSuccess = false;
+                        }
+                    }
+                }
+                
+                if (allSuccess) {
+                    btn.innerHTML = '<i class="fa-solid fa-check mr-2"></i>บันทึกสำเร็จ!';
+                    btn.classList.remove('bg-thai-primary');
+                    btn.classList.add('bg-green-500');
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.classList.remove('bg-green-500');
+                        btn.classList.add('bg-thai-primary');
+                    }, 2000);
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-times mr-2"></i>เกิดข้อผิดพลาด';
+                    btn.classList.remove('bg-thai-primary');
+                    btn.classList.add('bg-red-500');
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.classList.remove('bg-red-500');
+                        btn.classList.add('bg-thai-primary');
+                    }, 2000);
+                }
+            } catch (error) {
+                console.error('Error saving social links:', error);
+                btn.innerHTML = '<i class="fa-solid fa-times mr-2"></i>เกิดข้อผิดพลาด';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+        }
+
+        // Save contact info
+        document.getElementById('contact-save-btn').addEventListener('click', async () => {
+            const successDiv = document.getElementById('contact-success');
+            const errorDiv = document.getElementById('contact-error');
+            const errorText = document.getElementById('contact-error-text');
+            const saveBtn = document.getElementById('contact-save-btn');
+
+            // Hide messages
+            successDiv.classList.add('hidden');
+            errorDiv.classList.add('hidden');
+
+            const updates = {
+                'txt_address': document.getElementById('contact-address').value.trim(),
+                'txt_phone': document.getElementById('contact-phone').value.trim(),
+                'txt_line': document.getElementById('contact-line').value.trim(),
+                'txt_opening_hours': document.getElementById('contact-hours').value.trim()
+            };
+
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังบันทึก...';
+
+            try {
+                let successCount = 0;
+                let errorCount = 0;
+
+                for (const [key, value] of Object.entries(updates)) {
+                    if (!value) continue; // Skip empty values
+
+                    const response = await fetch(`${API_BASE_URL}/translations/${currentContactLang}/${key}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        },
+                        body: JSON.stringify({ translation_value: value })
+                    });
+
+                    if (response.ok) {
+                        successCount++;
+                    } else {
+                        errorCount++;
+                    }
+                }
+
+                if (successCount > 0) {
+                    successDiv.classList.remove('hidden');
+                    errorDiv.classList.add('hidden');
+                    // Scroll to success message
+                    successDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    // Reload to show updated data
+                    setTimeout(() => {
+                        loadContactInfo();
+                        loadQRCodes();
+                    }, 1000);
+                    // Hide success message after 5 seconds
+                    setTimeout(() => {
+                        successDiv.classList.add('hidden');
+                    }, 5000);
+                }
+
+                if (errorCount > 0) {
+                    errorText.textContent = `อัปเดตสำเร็จ ${successCount} รายการ แต่มี ${errorCount} รายการที่เกิดข้อผิดพลาด`;
+                    errorDiv.classList.remove('hidden');
+                    errorDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            } catch (error) {
+                console.error('Error saving contact info:', error);
+                errorText.textContent = 'เกิดข้อผิดพลาดในการบันทึกข้อมูล';
+                errorDiv.classList.remove('hidden');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fa-solid fa-save mr-2"></i>บันทึกข้อมูล';
+            }
+        });
+
+        // Cancel button
+        document.getElementById('contact-cancel-btn').addEventListener('click', () => {
+            loadContactInfo(); // Reload original data
+        });
+
+        // ========== QR CODE MANAGEMENT ==========
+        let currentQrCodeType = null; // 'line' or 'wechat'
+
+        // Load QR Codes
+        async function loadQRCodes() {
+            try {
+                // Load LINE QR Code
+                const lineResponse = await fetch(`${API_BASE_URL}/qrcodes/line?lang=${currentContactLang}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                if (lineResponse.ok) {
+                    const lineData = await lineResponse.json();
+                    if (lineData.url) {
+                        document.getElementById('qrcode-line-img').src = lineData.url;
+                        document.getElementById('qrcode-line-img').classList.remove('hidden');
+                        document.getElementById('qrcode-line-placeholder').classList.add('hidden');
+                        document.getElementById('qrcode-line-delete-btn').classList.remove('hidden');
+                    } else {
+                        document.getElementById('qrcode-line-img').classList.add('hidden');
+                        document.getElementById('qrcode-line-placeholder').classList.remove('hidden');
+                        document.getElementById('qrcode-line-delete-btn').classList.add('hidden');
+                        document.getElementById('qrcode-line-filename').classList.add('hidden');
+                    }
+                }
+
+                // Load WeChat QR Code
+                const wechatResponse = await fetch(`${API_BASE_URL}/qrcodes/wechat?lang=${currentContactLang}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                if (wechatResponse.ok) {
+                    const wechatData = await wechatResponse.json();
+                    if (wechatData.url) {
+                        document.getElementById('qrcode-wechat-img').src = wechatData.url;
+                        document.getElementById('qrcode-wechat-img').classList.remove('hidden');
+                        document.getElementById('qrcode-wechat-placeholder').classList.add('hidden');
+                        document.getElementById('qrcode-wechat-delete-btn').classList.remove('hidden');
+                    } else {
+                        document.getElementById('qrcode-wechat-img').classList.add('hidden');
+                        document.getElementById('qrcode-wechat-placeholder').classList.remove('hidden');
+                        document.getElementById('qrcode-wechat-delete-btn').classList.add('hidden');
+                        document.getElementById('qrcode-wechat-filename').classList.add('hidden');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading QR codes:', error);
+            }
+        }
+
+        // Update loadContactInfo to also load QR codes
+        const originalLoadContactInfo = loadContactInfo;
+        loadContactInfo = async () => {
+            await originalLoadContactInfo();
+            await loadQRCodes();
+        };
+
+        // Also load QR codes when switching tabs
+        document.getElementById('tab-contact').addEventListener('click', () => {
+            setTimeout(() => {
+                if (!document.getElementById('content-contact').classList.contains('hidden')) {
+                    loadQRCodes();
+                }
+            }, 100);
+        });
+
+        // ========== MEDIA LIBRARY MANAGEMENT ==========
+        let currentMediaPage = 1;
+        let currentMediaFilters = {};
+        let selectedMediaIds = new Set();
+        let allMediaItems = [];
+
+        // Load media files
+        async function loadMediaFiles() {
+            const grid = document.getElementById('media-grid');
+            grid.innerHTML = '<div class="col-span-full text-center text-gray-500 dark:text-white py-8"><i class="fa-solid fa-spinner fa-spin text-3xl mb-2"></i><p>Loading media files...</p></div>';
+
+            try {
+                const params = new URLSearchParams({
+                    page: currentMediaPage,
+                    limit: 24,
+                    ...currentMediaFilters
+                });
+
+                const response = await fetch(`${API_BASE_URL}/admin/media?${params}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.status === 401 || response.status === 403) {
+                    localStorage.removeItem('admin_token');
+                    localStorage.removeItem('admin_user');
+                    window.location.href = '/admin/login.html';
+                    return;
+                }
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+                    console.error('Error loading media:', response.status, errorData);
+                    grid.innerHTML = `<div class="col-span-full text-center text-red-500 py-8">
+                        <i class="fa-solid fa-exclamation-circle text-3xl mb-2"></i>
+                        <p>Error loading media files: ${errorData.error || response.statusText}</p>
+                    </div>`;
+                    return;
+                }
+
+                const data = await response.json();
+                allMediaItems = data.media;
+
+                // Show bulk actions bar if there are media items
+                const bulkActionsBar = document.getElementById('media-bulk-actions');
+                if (data.media.length > 0) {
+                    bulkActionsBar.classList.remove('hidden');
+                } else {
+                    bulkActionsBar.classList.add('hidden');
+                }
+
+                if (data.media.length === 0) {
+                    grid.innerHTML = '<div class="col-span-full text-center text-gray-500 dark:text-white py-8"><i class="fa-solid fa-images text-3xl mb-2"></i><p>No media files found</p></div>';
+                } else {
+                    grid.innerHTML = data.media.map(media => {
+                        const isSelected = selectedMediaIds.has(media.id);
+                        const slotBadge = media.slot_name ? `<span class="absolute top-2 right-2 z-10 px-2 py-0.5 bg-blue-500 text-white text-xs rounded-full shadow">${media.slot_name}</span>` : '';
+                        return `
+                        <div class="media-item bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition relative group cursor-pointer ${isSelected ? 'ring-4 ring-thai-primary ring-offset-2' : ''}" 
+                             data-id="${media.id}" 
+                             data-url="${media.file_url}"
+                             data-filename="${media.original_filename}"
+                             onclick="toggleMediaSelection(${media.id}, '${media.file_url}', '${media.original_filename}')">
+                            <div class="aspect-square bg-gray-100 relative">
+                                <!-- Checkbox -->
+                                <div class="absolute top-2 left-2 z-10">
+                                    <div class="w-6 h-6 rounded border-2 ${isSelected ? 'bg-thai-primary border-thai-primary' : 'bg-white border-gray-300'} flex items-center justify-center shadow">
+                                        ${isSelected ? '<i class="fa-solid fa-check text-white text-xs"></i>' : ''}
+                                    </div>
+                                </div>
+                                <!-- Slot badge -->
+                                ${slotBadge}
+                                <img src="${media.file_url}" alt="${media.original_filename}" class="w-full h-full object-cover">
+                                <!-- Hover overlay with buttons -->
+                                <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                                    <button onclick="event.stopPropagation(); openEditModal(${media.id})" class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600 shadow-lg">
+                                        <i class="fa-solid fa-edit"></i>
+                                    </button>
+                                    <button onclick="event.stopPropagation(); deleteMedia(${media.id})" class="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600 shadow-lg">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                                ${isSelected ? '<div class="absolute inset-0 bg-thai-primary bg-opacity-20 pointer-events-none"></div>' : ''}
+                            </div>
+                            <div class="p-2">
+                                <p class="text-xs text-gray-600 dark:text-white truncate" title="${media.original_filename}">${media.original_filename}</p>
+                                <div class="flex items-center justify-between mt-1">
+                                    ${media.category ? `<span class="text-xs text-thai-primary font-medium">${media.category}</span>` : '<span class="text-xs text-gray-400">-</span>'}
+                                    ${media.slot_name ? `<span class="text-xs text-blue-600"><i class="fa-solid fa-map-pin mr-1"></i>${media.slot_name}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `}).join('');
+                }
+
+                // Update pagination
+                updateMediaPagination(data.pagination);
+                updateSelectedCount();
+            } catch (error) {
+                console.error('Error loading media:', error);
+                grid.innerHTML = `<div class="col-span-full text-center text-red-500 py-8">
+                    <i class="fa-solid fa-exclamation-circle text-3xl mb-2"></i>
+                    <p>Connection error: ${error.message}</p>
+                    <p class="text-sm mt-2">Please check your network connection and try again.</p>
+                </div>`;
+            }
+        }
+
+        // Load media categories
+        async function loadMediaCategories() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/media?limit=1000`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    // Extract unique categories from media items
+                    const categories = [...new Set(data.media.map(m => m.category).filter(c => c))];
+                    
+                    // Update filter dropdown
+                    const filterSelect = document.getElementById('media-filter-category');
+                    filterSelect.innerHTML = '<option value="">All Categories</option>' + 
+                        categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+                    
+                    // Update bulk action dropdown
+                    const bulkSelect = document.getElementById('bulk-category-select');
+                    bulkSelect.innerHTML = '<option value="">เปลี่ยน Category...</option>' +
+                        '<option value="__new__">+ สร้าง Category ใหม่</option>' +
+                        categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        // Toggle media selection
+        function toggleMediaSelection(id, url, filename) {
+            if (selectedMediaIds.has(id)) {
+                selectedMediaIds.delete(id);
+            } else {
+                selectedMediaIds.add(id);
+            }
+            updateMediaSelectionUI();
+            updateSelectedCount();
+        }
+
+        // Update media selection UI
+        function updateMediaSelectionUI() {
+            document.querySelectorAll('.media-item').forEach(item => {
+                const id = parseInt(item.dataset.id);
+                const isSelected = selectedMediaIds.has(id);
+                
+                if (isSelected) {
+                    item.classList.add('ring-4', 'ring-thai-primary', 'ring-offset-2');
+                    item.querySelector('.aspect-square > div:first-child > div').classList.remove('bg-white', 'border-gray-300');
+                    item.querySelector('.aspect-square > div:first-child > div').classList.add('bg-thai-primary', 'border-thai-primary');
+                    item.querySelector('.aspect-square > div:first-child > div').innerHTML = '<i class="fa-solid fa-check text-white text-xs"></i>';
+                } else {
+                    item.classList.remove('ring-4', 'ring-thai-primary', 'ring-offset-2');
+                    item.querySelector('.aspect-square > div:first-child > div').classList.add('bg-white', 'border-gray-300');
+                    item.querySelector('.aspect-square > div:first-child > div').classList.remove('bg-thai-primary', 'border-thai-primary');
+                    item.querySelector('.aspect-square > div:first-child > div').innerHTML = '';
+                }
+            });
+
+            // Update select all checkbox
+            const selectAllCheckbox = document.getElementById('media-select-all');
+            if (selectAllCheckbox) {
+                selectAllCheckbox.checked = selectedMediaIds.size > 0 && selectedMediaIds.size === allMediaItems.length;
+                selectAllCheckbox.indeterminate = selectedMediaIds.size > 0 && selectedMediaIds.size < allMediaItems.length;
+            }
+        }
+
+        // Update selected count
+        function updateSelectedCount() {
+            const countEl = document.getElementById('media-selected-count');
+            const bulkDeleteBtn = document.getElementById('bulk-delete');
+            const bulkChangeCategoryBtn = document.getElementById('bulk-change-category');
+            
+            countEl.textContent = `เลือกแล้ว ${selectedMediaIds.size} รายการ`;
+            
+            const hasSelection = selectedMediaIds.size > 0;
+            bulkDeleteBtn.disabled = !hasSelection;
+            bulkChangeCategoryBtn.disabled = !hasSelection;
+        }
+
+        // Select all media
+        document.getElementById('media-select-all').addEventListener('change', (e) => {
+            if (e.target.checked) {
+                allMediaItems.forEach(media => selectedMediaIds.add(media.id));
+            } else {
+                selectedMediaIds.clear();
+            }
+            updateMediaSelectionUI();
+            updateSelectedCount();
+        });
+
+        // Bulk delete
+        document.getElementById('bulk-delete').addEventListener('click', async () => {
+            if (selectedMediaIds.size === 0) return;
+            
+            if (!confirm(`คุณต้องการลบ ${selectedMediaIds.size} รายการที่เลือกหรือไม่?`)) return;
+
+            const btn = document.getElementById('bulk-delete');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>กำลังลบ...';
+
+            let successCount = 0;
+            let errorCount = 0;
+
+            for (const id of selectedMediaIds) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/admin/media/${id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${authToken}`
+                        }
+                    });
+                    if (response.ok) {
+                        successCount++;
+                    } else {
+                        errorCount++;
+                    }
+                } catch (error) {
+                    errorCount++;
+                }
+            }
+
+            selectedMediaIds.clear();
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-trash mr-1"></i>ลบที่เลือก';
+            
+            if (successCount > 0) {
+                showMediaMessage(`ลบสำเร็จ ${successCount} รายการ${errorCount > 0 ? `, ล้มเหลว ${errorCount} รายการ` : ''}`, errorCount > 0 ? 'error' : 'success');
+            } else {
+                showMediaMessage('ไม่สามารถลบไฟล์ได้', 'error');
+            }
+            
+            loadMediaFiles();
+            loadMediaCategories();
+        });
+
+        // Bulk change category
+        document.getElementById('bulk-change-category').addEventListener('click', async () => {
+            if (selectedMediaIds.size === 0) return;
+            
+            let newCategory = document.getElementById('bulk-category-select').value;
+            
+            if (!newCategory) {
+                showMediaMessage('กรุณาเลือก Category', 'error');
+                return;
+            }
+
+            if (newCategory === '__new__') {
+                newCategory = prompt('กรุณาใส่ชื่อ Category ใหม่:');
+                if (!newCategory || newCategory.trim() === '') return;
+                newCategory = newCategory.trim();
+            }
+
+            const btn = document.getElementById('bulk-change-category');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>กำลังเปลี่ยน...';
+
+            let successCount = 0;
+            let errorCount = 0;
+
+            for (const id of selectedMediaIds) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/admin/media/${id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        },
+                        body: JSON.stringify({ category: newCategory })
+                    });
+                    if (response.ok) {
+                        successCount++;
+                    } else {
+                        errorCount++;
+                    }
+                } catch (error) {
+                    errorCount++;
+                }
+            }
+
+            selectedMediaIds.clear();
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-folder mr-1"></i>เปลี่ยน';
+            document.getElementById('bulk-category-select').value = '';
+            
+            if (successCount > 0) {
+                showMediaMessage(`เปลี่ยน Category สำเร็จ ${successCount} รายการ`, 'success');
+            } else {
+                showMediaMessage('ไม่สามารถเปลี่ยน Category ได้', 'error');
+            }
+            
+            loadMediaFiles();
+            loadMediaCategories();
+        });
+
+        // Update pagination
+        function updateMediaPagination(pagination) {
+            const paginationDiv = document.getElementById('media-pagination');
+            const pageInfo = document.getElementById('media-page-info');
+            const prevBtn = document.getElementById('media-prev');
+            const nextBtn = document.getElementById('media-next');
+
+            if (pagination.totalPages <= 1) {
+                paginationDiv.classList.add('hidden');
+                return;
+            }
+
+            paginationDiv.classList.remove('hidden');
+            pageInfo.textContent = `Page ${pagination.page} of ${pagination.totalPages}`;
+            prevBtn.disabled = pagination.page === 1;
+            nextBtn.disabled = pagination.page === pagination.totalPages;
+        }
+
+        // Delete single media
+        async function deleteMedia(id) {
+            if (!confirm('คุณต้องการลบไฟล์นี้หรือไม่?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/media/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    showMediaMessage('ลบไฟล์สำเร็จ', 'success');
+                    selectedMediaIds.delete(id);
+                    loadMediaFiles();
+                    loadMediaCategories();
+                } else {
+                    showMediaMessage('ไม่สามารถลบไฟล์ได้', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting media:', error);
+                showMediaMessage('เกิดข้อผิดพลาดในการลบไฟล์', 'error');
+            }
+        }
+
+        // Show message
+        function showMediaMessage(message, type) {
+            const successDiv = document.getElementById('media-success');
+            const errorDiv = document.getElementById('media-error');
+            const successText = document.getElementById('media-success-text');
+            const errorText = document.getElementById('media-error-text');
+
+            if (type === 'success') {
+                successText.textContent = message;
+                successDiv.classList.remove('hidden');
+                errorDiv.classList.add('hidden');
+                setTimeout(() => successDiv.classList.add('hidden'), 5000);
+            } else {
+                errorText.textContent = message;
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                setTimeout(() => errorDiv.classList.add('hidden'), 5000);
+            }
+        }
+
+        // ========== IMAGE SLOTS MANAGEMENT ==========
+        let imageSlots = [];
+
+        // Load image slots from server
+        async function loadImageSlots() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/image-slots`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    imageSlots = data.slots;
+                    populateSlotDropdowns();
+                }
+            } catch (error) {
+                console.error('Error loading image slots:', error);
+            }
+        }
+
+        // Populate slot dropdowns
+        function populateSlotDropdowns() {
+            const uploadSlot = document.getElementById('media-slot');
+            const editSlot = document.getElementById('edit-slot');
+
+            const options = '<option value="">-- ไม่กำหนดตำแหน่ง --</option>' +
+                imageSlots.map(slot => {
+                    const assigned = slot.assigned ? ` (ใช้งานอยู่: ${slot.assigned.filename})` : '';
+                    return `<option value="${slot.name}">${slot.label}${assigned}</option>`;
+                }).join('');
+
+            if (uploadSlot) uploadSlot.innerHTML = options;
+            if (editSlot) editSlot.innerHTML = options;
+        }
+
+        // Open edit modal
+        async function openEditModal(mediaId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/media/${mediaId}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (!response.ok) {
+                    showMediaMessage('ไม่พบข้อมูลรูป', 'error');
+                    return;
+                }
+
+                const data = await response.json();
+                const media = data.media;
+
+                // Reload slots FIRST to populate dropdown options
+                await loadImageSlots();
+
+                // THEN populate form values (after dropdown is ready)
+                document.getElementById('edit-media-id').value = media.id;
+                document.getElementById('edit-media-preview').src = media.file_url;
+                document.getElementById('edit-filename').value = media.original_filename || '';
+                document.getElementById('edit-slot').value = media.slot_name || '';
+                document.getElementById('edit-category').value = media.category || '';
+                document.getElementById('edit-description').value = media.description || '';
+
+                // Show modal
+                document.getElementById('media-edit-modal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error loading media for edit:', error);
+                showMediaMessage('เกิดข้อผิดพลาดในการโหลดข้อมูล', 'error');
+            }
+        }
+
+        // Close edit modal
+        document.getElementById('media-edit-close').addEventListener('click', () => {
+            document.getElementById('media-edit-modal').classList.add('hidden');
+        });
+        document.getElementById('media-edit-cancel').addEventListener('click', () => {
+            document.getElementById('media-edit-modal').classList.add('hidden');
+        });
+
+        // Save edit form
+        document.getElementById('media-edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const mediaId = document.getElementById('edit-media-id').value;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังบันทึก...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/media/${mediaId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        original_filename: document.getElementById('edit-filename').value,
+                        slot_name: document.getElementById('edit-slot').value || null,
+                        category: document.getElementById('edit-category').value,
+                        description: document.getElementById('edit-description').value
+                    })
+                });
+                
+                if (response.ok) {
+                    document.getElementById('media-edit-modal').classList.add('hidden');
+                    showMediaMessage('บันทึกข้อมูลสำเร็จ', 'success');
+                    loadMediaFiles();
+                    loadImageSlots();
+                } else {
+                    const data = await response.json();
+                    showMediaMessage(data.error || 'ไม่สามารถบันทึกข้อมูลได้', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving media:', error);
+                showMediaMessage('เกิดข้อผิดพลาดในการบันทึก', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fa-solid fa-save mr-2"></i>บันทึก';
+            }
+        });
+
+        // Media upload modal
+        document.getElementById('media-upload-btn').addEventListener('click', () => {
+            document.getElementById('media-upload-modal').classList.remove('hidden');
+        });
+
+        document.getElementById('media-upload-close').addEventListener('click', () => {
+            document.getElementById('media-upload-modal').classList.add('hidden');
+            document.getElementById('media-upload-form').reset();
+            document.getElementById('media-upload-preview').classList.add('hidden');
+        });
+
+        document.getElementById('media-upload-cancel').addEventListener('click', () => {
+            document.getElementById('media-upload-modal').classList.add('hidden');
+            document.getElementById('media-upload-form').reset();
+            document.getElementById('media-upload-preview').classList.add('hidden');
+        });
+
+        // File preview
+        document.getElementById('media-file-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.getElementById('media-preview-img').src = event.target.result;
+                    document.getElementById('media-upload-preview').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Upload form submit
+        document.getElementById('media-upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const fileInput = document.getElementById('media-file-input');
+            const slotName = document.getElementById('media-slot').value;
+            const category = document.getElementById('media-category').value;
+            const description = document.getElementById('media-description').value;
+
+            if (!fileInput.files[0]) {
+                showMediaMessage('กรุณาเลือกไฟล์', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            if (slotName) formData.append('slot_name', slotName);
+            if (category) formData.append('category', category);
+            if (description) formData.append('description', description);
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังอัปโหลด...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/media/upload`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // If slot was assigned, update the media with slot_name
+                    if (slotName && data.media && data.media.id) {
+                        await fetch(`${API_BASE_URL}/admin/media/${data.media.id}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${authToken}`
+                            },
+                            body: JSON.stringify({ slot_name: slotName })
+                        });
+                    }
+                    
+                    showMediaMessage('อัปโหลดไฟล์สำเร็จ', 'success');
+                    document.getElementById('media-upload-modal').classList.add('hidden');
+                    document.getElementById('media-upload-form').reset();
+                    document.getElementById('media-upload-preview').classList.add('hidden');
+                    loadMediaFiles();
+                    loadMediaCategories();
+                    loadImageSlots();
+                } else {
+                    showMediaMessage(data.error || 'ไม่สามารถอัปโหลดไฟล์ได้', 'error');
+                }
+            } catch (error) {
+                console.error('Error uploading media:', error);
+                showMediaMessage('ไม่สามารถเชื่อมต่อได้', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fa-solid fa-upload mr-2"></i>อัปโหลด';
+            }
+        });
+
+        // Filter media
+        document.getElementById('media-filter-btn').addEventListener('click', () => {
+            currentMediaFilters = {};
+            const search = document.getElementById('media-search').value.trim();
+            const category = document.getElementById('media-filter-category').value;
+            const fileType = document.getElementById('media-filter-type').value;
+
+            if (search) currentMediaFilters.search = search;
+            if (category) currentMediaFilters.category = category;
+            if (fileType) currentMediaFilters.file_type = fileType;
+
+            currentMediaPage = 1;
+            loadMediaFiles();
+        });
+
+        // Pagination
+        document.getElementById('media-prev').addEventListener('click', () => {
+            if (currentMediaPage > 1) {
+                currentMediaPage--;
+                loadMediaFiles();
+            }
+        });
+
+        document.getElementById('media-next').addEventListener('click', () => {
+            currentMediaPage++;
+            loadMediaFiles();
+        });
+
+        // ========== MEDIA SELECTOR FOR QR CODES ==========
+        
+        // Open media selector
+        function openMediaSelector(type) {
+            currentQrCodeType = type;
+            document.getElementById('media-selector-modal').classList.remove('hidden');
+            loadMediaSelector();
+        }
+
+        // Close media selector
+        document.getElementById('media-selector-close').addEventListener('click', () => {
+            document.getElementById('media-selector-modal').classList.add('hidden');
+        });
+
+        // Go to Media Library tab
+        function goToMediaLibrary() {
+            document.getElementById('media-selector-modal').classList.add('hidden');
+            switchTab('media');
+        }
+
+        // Load media for selector (filter by QR Code category)
+        async function loadMediaSelector() {
+            const grid = document.getElementById('media-selector-grid');
+            const emptyDiv = document.getElementById('media-selector-empty');
+            
+            grid.innerHTML = '<div class="col-span-full text-center text-gray-500 dark:text-white py-8"><i class="fa-solid fa-spinner fa-spin text-3xl mb-2"></i><p>กำลังโหลด...</p></div>';
+            emptyDiv.classList.add('hidden');
+
+            try {
+                // Filter by category "QR Code" (case-insensitive)
+                const response = await fetch(`${API_BASE_URL}/admin/media?limit=100`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Filter for QR Code category (case-insensitive)
+                    const qrCodeMedia = data.media.filter(m => 
+                        m.category && m.category.toLowerCase().includes('qr')
+                    );
+                    
+                    if (qrCodeMedia.length === 0) {
+                        grid.innerHTML = '';
+                        emptyDiv.classList.remove('hidden');
+                    } else {
+                        emptyDiv.classList.add('hidden');
+                        grid.innerHTML = qrCodeMedia.map(media => `
+                            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden hover:shadow-lg hover:ring-2 hover:ring-thai-primary transition cursor-pointer" 
+                                 onclick="selectMediaForQRCode(${media.id}, '${media.file_url}', '${media.original_filename}')">
+                                <div class="aspect-square bg-gray-100 relative">
+                                    <img src="${media.file_url}" alt="${media.original_filename}" class="w-full h-full object-cover">
+                                </div>
+                                <div class="p-2">
+                                    <p class="text-xs text-gray-600 dark:text-white truncate" title="${media.original_filename}">${media.original_filename}</p>
+                                    <p class="text-xs text-thai-primary">${media.category || ''}</p>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    grid.innerHTML = '<div class="col-span-full text-center text-red-500 py-8">เกิดข้อผิดพลาดในการโหลด</div>';
+                }
+            } catch (error) {
+                console.error('Error loading media selector:', error);
+                grid.innerHTML = '<div class="col-span-full text-center text-red-500 py-8">ไม่สามารถเชื่อมต่อได้</div>';
+            }
+        }
+
+        // Select media for QR code
+        async function selectMediaForQRCode(mediaId, fileUrl, filename) {
+            if (!currentQrCodeType) return;
+
+            const type = currentQrCodeType;
+            const lang = currentContactLang;
+
+            // Update preview
+            if (type === 'line') {
+                document.getElementById('qrcode-line-img').src = fileUrl;
+                document.getElementById('qrcode-line-img').classList.remove('hidden');
+                document.getElementById('qrcode-line-placeholder').classList.add('hidden');
+                document.getElementById('qrcode-line-filename').textContent = `✓ เลือกแล้ว: ${filename}`;
+                document.getElementById('qrcode-line-filename').classList.remove('hidden');
+                document.getElementById('qrcode-line-delete-btn').classList.remove('hidden');
+            } else if (type === 'wechat') {
+                document.getElementById('qrcode-wechat-img').src = fileUrl;
+                document.getElementById('qrcode-wechat-img').classList.remove('hidden');
+                document.getElementById('qrcode-wechat-placeholder').classList.add('hidden');
+                document.getElementById('qrcode-wechat-filename').textContent = `✓ เลือกแล้ว: ${filename}`;
+                document.getElementById('qrcode-wechat-filename').classList.remove('hidden');
+                document.getElementById('qrcode-wechat-delete-btn').classList.remove('hidden');
+            }
+
+            // Save to database
+            const key = `qr_code_${type}`;
+            try {
+                const response = await fetch(`${API_BASE_URL}/translations/${lang}/${key}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ translation_value: fileUrl })
+                });
+
+                if (response.ok) {
+                    document.getElementById('media-selector-modal').classList.add('hidden');
+                    const successDiv = document.getElementById('contact-success');
+                    successDiv.classList.remove('hidden');
+                    setTimeout(() => successDiv.classList.add('hidden'), 3000);
+                    await loadQRCodes();
+                } else {
+                    const errorDiv = document.getElementById('contact-error');
+                    document.getElementById('contact-error-text').textContent = 'ไม่สามารถบันทึก QR Code ได้';
+                    errorDiv.classList.remove('hidden');
+                    setTimeout(() => errorDiv.classList.add('hidden'), 3000);
+                }
+            } catch (error) {
+                console.error('Error saving QR code:', error);
+                const errorDiv = document.getElementById('contact-error');
+                document.getElementById('contact-error-text').textContent = 'เกิดข้อผิดพลาดในการบันทึก';
+                errorDiv.classList.remove('hidden');
+                setTimeout(() => errorDiv.classList.add('hidden'), 3000);
+            }
+        }
+
+        // Clear QR Code
+        async function clearQRCode(type) {
+            if (!confirm('คุณต้องการลบ QR Code นี้หรือไม่?')) return;
+            
+            const lang = currentContactLang;
+            const key = `qr_code_${type}`;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/qrcodes/${type}?lang=${lang}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    if (type === 'line') {
+                        document.getElementById('qrcode-line-img').src = '';
+                        document.getElementById('qrcode-line-img').classList.add('hidden');
+                        document.getElementById('qrcode-line-placeholder').classList.remove('hidden');
+                        document.getElementById('qrcode-line-delete-btn').classList.add('hidden');
+                        document.getElementById('qrcode-line-filename').classList.add('hidden');
+                    } else if (type === 'wechat') {
+                        document.getElementById('qrcode-wechat-img').src = '';
+                        document.getElementById('qrcode-wechat-img').classList.add('hidden');
+                        document.getElementById('qrcode-wechat-placeholder').classList.remove('hidden');
+                        document.getElementById('qrcode-wechat-delete-btn').classList.add('hidden');
+                        document.getElementById('qrcode-wechat-filename').classList.add('hidden');
+                    }
+                    
+                    const successDiv = document.getElementById('contact-success');
+                    successDiv.classList.remove('hidden');
+                    setTimeout(() => successDiv.classList.add('hidden'), 3000);
+                }
+            } catch (error) {
+                console.error('Error deleting QR code:', error);
+            }
+        }
+
+        // ========== SERVICES MANAGEMENT ==========
+        
+        async function loadServices() {
+            const list = document.getElementById('services-list');
+            list.innerHTML = '<div class="text-center py-8 text-gray-500 dark:text-white"><i class="fa-solid fa-spinner fa-spin text-3xl mb-2"></i><p>กำลังโหลด...</p></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/services?active_only=false`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!response.ok) throw new Error('Failed to load services');
+                
+                const data = await response.json();
+                
+                if (data.services.length === 0) {
+                    list.innerHTML = '<div class="text-center py-8 text-gray-500 dark:text-white"><i class="fa-solid fa-spa text-3xl mb-2"></i><p>ยังไม่มีบริการ</p></div>';
+                    return;
+                }
+                
+                list.innerHTML = data.services.map(svc => `
+                    <div class="border rounded-lg p-4 hover:shadow-md transition ${!svc.is_active ? 'bg-gray-50 opacity-60' : ''}">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center text-gray-400">
+                                    <i class="fa-solid fa-spa text-2xl"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="font-bold text-gray-800 dark:text-white">${svc.title}</h3>
+                                        ${svc.is_popular ? '<span class="bg-thai-light text-thai-primary text-xs px-2 py-0.5 rounded-full">ยอดนิยม</span>' : ''}
+                                        ${!svc.is_active ? '<span class="bg-gray-200 text-gray-600 dark:text-white text-xs px-2 py-0.5 rounded-full">ซ่อนอยู่</span>' : ''}
+                                        ${svc.promotion_price ? '<span class="bg-yellow-100 text-yellow-700 text-xs px-2 py-0.5 rounded-full">โปรโมชั่น</span>' : ''}
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-data-value mt-1 line-clamp-2">${svc.description || '-'}</p>
+                                    <div class="flex items-center gap-4 mt-2 text-sm">
+                                        <span class="text-gray-500 dark:text-data-value"><i class="fa-regular fa-clock mr-1"></i>${svc.duration || '-'}</span>
+                                        <span class="font-bold text-thai-primary dark:text-data-value">฿${svc.price_display || svc.price}</span>
+                                        ${svc.promotion_price ? `<span class="text-yellow-600 dark:text-data-value"><i class="fa-solid fa-tag mr-1"></i>โปร ฿${svc.promotion_price}</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="editService(${svc.id})" class="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded text-sm">
+                                    <i class="fa-solid fa-edit"></i>
+                                </button>
+                                <button onclick="deleteService(${svc.id})" class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded text-sm">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error loading services:', error);
+                list.innerHTML = '<div class="text-center py-8 text-red-500"><i class="fa-solid fa-exclamation-circle text-3xl mb-2"></i><p>เกิดข้อผิดพลาด</p></div>';
+            }
+        }
+
+        function showServiceMessage(message, type) {
+            const successDiv = document.getElementById('service-success');
+            const errorDiv = document.getElementById('service-error');
+            
+            if (type === 'success') {
+                document.getElementById('service-success-text').textContent = message;
+                successDiv.classList.remove('hidden');
+                errorDiv.classList.add('hidden');
+                setTimeout(() => successDiv.classList.add('hidden'), 3000);
+            } else {
+                document.getElementById('service-error-text').textContent = message;
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                setTimeout(() => errorDiv.classList.add('hidden'), 5000);
+            }
+        }
+
+        // Load service image slots
+        async function loadServiceImageSlots() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/image-slots`);
+                if (!response.ok) return;
+                
+                const data = await response.json();
+                const select = document.getElementById('svc-image-slot');
+                const currentValue = select.value;
+                
+                // Filter only service slots
+                const serviceSlots = data.slots.filter(s => s.name.startsWith('service_'));
+                
+                select.innerHTML = '<option value="">-- ไม่เลือก --</option>' + 
+                    serviceSlots.map(slot => {
+                        const assigned = slot.assigned ? ` (${slot.assigned.filename})` : '';
+                        return `<option value="${slot.name}">${slot.label}${assigned}</option>`;
+                    }).join('');
+                
+                // Restore previous value if any
+                if (currentValue) select.value = currentValue;
+            } catch (error) {
+                console.error('Error loading service image slots:', error);
+            }
+        }
+
+        // Add Service Button
+        document.getElementById('add-service-btn').addEventListener('click', async () => {
+            document.getElementById('service-id').value = '';
+            document.getElementById('service-modal-title').innerHTML = '<i class="fa-solid fa-plus mr-2 text-thai-primary"></i>เพิ่มบริการใหม่';
+            document.getElementById('service-form').reset();
+            document.getElementById('svc-is-active').checked = true;
+            await loadServiceImageSlots();
+            document.getElementById('service-modal').classList.remove('hidden');
+        });
+
+        // Close Modal
+        document.getElementById('service-modal-close').addEventListener('click', () => {
+            document.getElementById('service-modal').classList.add('hidden');
+        });
+        document.getElementById('service-modal-cancel').addEventListener('click', () => {
+            document.getElementById('service-modal').classList.add('hidden');
+        });
+
+        // Edit Service
+        async function editService(id) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/services/${id}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!response.ok) throw new Error('Failed to load service');
+                
+                const data = await response.json();
+                const svc = data.service;
+                
+                document.getElementById('service-id').value = svc.id;
+                document.getElementById('service-modal-title').innerHTML = '<i class="fa-solid fa-edit mr-2 text-thai-primary"></i>แก้ไขบริการ';
+                
+                document.getElementById('svc-title-th').value = svc.title_th || '';
+                document.getElementById('svc-title-en').value = svc.title_en || '';
+                document.getElementById('svc-title-zh').value = svc.title_zh || '';
+                document.getElementById('svc-title-ko').value = svc.title_ko || '';
+                document.getElementById('svc-title-ja').value = svc.title_ja || '';
+                document.getElementById('svc-desc-th').value = svc.description_th || '';
+                document.getElementById('svc-desc-en').value = svc.description_en || '';
+                document.getElementById('svc-desc-zh').value = svc.description_zh || '';
+                document.getElementById('svc-desc-ko').value = svc.description_ko || '';
+                document.getElementById('svc-desc-ja').value = svc.description_ja || '';
+                document.getElementById('svc-duration').value = svc.duration || '';
+                document.getElementById('svc-price').value = svc.price || '';
+                document.getElementById('svc-price-display').value = svc.price_display || '';
+                document.getElementById('svc-promo-price').value = svc.promotion_price || '';
+                document.getElementById('svc-promo-text').value = svc.promotion_text || '';
+                document.getElementById('svc-sort-order').value = svc.sort_order || 0;
+                document.getElementById('svc-is-popular').checked = svc.is_popular;
+                document.getElementById('svc-is-active').checked = svc.is_active;
+                
+                // Load image slots then set value
+                await loadServiceImageSlots();
+                document.getElementById('svc-image-slot').value = svc.image_slot || '';
+                
+                document.getElementById('service-modal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error loading service:', error);
+                showServiceMessage('ไม่สามารถโหลดข้อมูลบริการได้', 'error');
+            }
+        }
+
+        // Delete Service
+        async function deleteService(id) {
+            if (!confirm('คุณต้องการลบบริการนี้หรือไม่?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/services/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (response.ok) {
+                    showServiceMessage('ลบบริการสำเร็จ', 'success');
+                    loadServices();
+                } else {
+                    showServiceMessage('ไม่สามารถลบบริการได้', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting service:', error);
+                showServiceMessage('เกิดข้อผิดพลาด', 'error');
+            }
+        }
+
+        // Save Service Form
+        document.getElementById('service-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('service-id').value;
+            const isEdit = !!id;
+            
+            const serviceData = {
+                title_th: document.getElementById('svc-title-th').value,
+                title_en: document.getElementById('svc-title-en').value,
+                title_zh: document.getElementById('svc-title-zh').value,
+                title_ko: document.getElementById('svc-title-ko').value,
+                title_ja: document.getElementById('svc-title-ja').value,
+                description_th: document.getElementById('svc-desc-th').value,
+                description_en: document.getElementById('svc-desc-en').value,
+                description_zh: document.getElementById('svc-desc-zh').value,
+                description_ko: document.getElementById('svc-desc-ko').value,
+                description_ja: document.getElementById('svc-desc-ja').value,
+                duration: document.getElementById('svc-duration').value,
+                price: parseFloat(document.getElementById('svc-price').value) || 0,
+                price_display: document.getElementById('svc-price-display').value,
+                promotion_price: document.getElementById('svc-promo-price').value ? parseFloat(document.getElementById('svc-promo-price').value) : null,
+                promotion_text: document.getElementById('svc-promo-text').value || null,
+                image_slot: document.getElementById('svc-image-slot').value,
+                sort_order: parseInt(document.getElementById('svc-sort-order').value) || 0,
+                is_popular: document.getElementById('svc-is-popular').checked,
+                is_active: document.getElementById('svc-is-active').checked
+            };
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังบันทึก...';
+            
+            try {
+                const url = isEdit ? `${API_BASE_URL}/admin/services/${id}` : `${API_BASE_URL}/admin/services`;
+                const method = isEdit ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(serviceData)
+                });
+                
+                if (response.ok) {
+                    document.getElementById('service-modal').classList.add('hidden');
+                    showServiceMessage(isEdit ? 'แก้ไขบริการสำเร็จ' : 'เพิ่มบริการสำเร็จ', 'success');
+                    loadServices();
+                } else {
+                    const data = await response.json();
+                    showServiceMessage(data.error || 'ไม่สามารถบันทึกได้', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving service:', error);
+                showServiceMessage('เกิดข้อผิดพลาด', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fa-solid fa-save mr-2"></i>บันทึก';
+            }
+        });
+
+        // ========== THEME TOGGLE ==========
+        const themeToggle = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+        
+        // Load saved theme from localStorage
+        function loadSavedTheme() {
+            const savedTheme = localStorage.getItem('admin-theme') || 'light';
+            if (savedTheme === 'dark') {
+                htmlElement.classList.add('dark');
+                themeToggle.classList.remove('light');
+            } else {
+                htmlElement.classList.remove('dark');
+                themeToggle.classList.add('light');
+            }
+        }
+        
+        // Toggle theme
+        themeToggle.addEventListener('click', () => {
+            const isDark = htmlElement.classList.toggle('dark');
+            themeToggle.classList.toggle('light', !isDark);
+            localStorage.setItem('admin-theme', isDark ? 'dark' : 'light');
+        });
+        
+        // Initialize theme
+        loadSavedTheme();
+
+        // ========== ABOUT CONTENT MANAGEMENT ==========
+        let currentAboutLang = 'th';
+
+        // Language selector
+        const aboutLangSelect = document.getElementById('about-lang-select');
+        if (aboutLangSelect) {
+            aboutLangSelect.addEventListener('change', (e) => {
+                currentAboutLang = e.target.value;
+                switchAboutLanguage(currentAboutLang);
+            });
+        }
+
+        function switchAboutLanguage(lang) {
+            document.querySelectorAll('.about-content-lang').forEach(div => {
+                div.classList.add('hidden');
+            });
+            
+            const langMap = {
+                'th': 'about-content-th',
+                'en': 'about-content-en',
+                'zh': 'about-content-zh',
+                'ko': 'about-content-ko',
+                'ja': 'about-content-ja'
+            };
+            
+            const contentDiv = document.getElementById(langMap[lang]);
+            if (contentDiv) {
+                contentDiv.classList.remove('hidden');
+            }
+        }
+
+        async function loadAboutContent() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/about`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.status === 401 || response.status === 403) {
+                    localStorage.removeItem('admin_token');
+                    localStorage.removeItem('admin_user');
+                    window.location.href = '/admin/login.html';
+                    return;
+                }
+
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('about-content-th-text').value = data.content_th || getDefaultAboutContent('th');
+                    document.getElementById('about-content-en-text').value = data.content_en || getDefaultAboutContent('en');
+                    document.getElementById('about-content-zh-text').value = data.content_zh || getDefaultAboutContent('zh');
+                    document.getElementById('about-content-ko-text').value = data.content_ko || getDefaultAboutContent('ko');
+                    document.getElementById('about-content-ja-text').value = data.content_ja || getDefaultAboutContent('ja');
+                } else {
+                    // If no content exists, use default
+                    document.getElementById('about-content-th-text').value = getDefaultAboutContent('th');
+                    document.getElementById('about-content-en-text').value = getDefaultAboutContent('en');
+                    document.getElementById('about-content-zh-text').value = getDefaultAboutContent('zh');
+                    document.getElementById('about-content-ko-text').value = getDefaultAboutContent('ko');
+                    document.getElementById('about-content-ja-text').value = getDefaultAboutContent('ja');
+                }
+            } catch (error) {
+                console.error('Error loading about content:', error);
+                document.getElementById('about-content-th-text').value = getDefaultAboutContent('th');
+                document.getElementById('about-content-en-text').value = getDefaultAboutContent('en');
+                document.getElementById('about-content-zh-text').value = getDefaultAboutContent('zh');
+                document.getElementById('about-content-ko-text').value = getDefaultAboutContent('ko');
+                document.getElementById('about-content-ja-text').value = getDefaultAboutContent('ja');
+            }
+        }
+
+        function getDefaultAboutContent(lang = 'th') {
+            const defaults = {
+                'th': `<h2>เกี่ยวกับเรา</h2>
+<h1>Porjai Massage</h1>
+<p>เรามุ่งมั่นที่จะสืบสานภูมิปัญญาการนวดแผนไทย ผสมผสานกับการบริการแบบสปาสมัยใหม่ เพื่อให้ลูกค้าทุกท่านได้รับการพักผ่อนอย่างแท้จริง ทีมงาน therapist ของเราทุกคนผ่านการอบรมและมีใบรับรองมาตรฐานวิชาชีพ</p>
+<ul>
+  <li>Therapist มีใบรับรองกระทรวงสารารณสุข</li>
+  <li>ใช้ผลิตภัณฑ์สมุนไพรออร์แกนิก 100%</li>
+  <li>สะอาด ปลอดภัย มาตรฐาน SHA Plus+</li>
+</ul>`,
+                'en': `<h2>About Us</h2>
+<h1>Porjai Massage</h1>
+<p>We are committed to preserving the wisdom of traditional Thai massage, combined with modern spa services, to provide genuine relaxation for all our customers. All our therapists are trained and certified to professional standards.</p>
+<ul>
+  <li>Therapists are certified by the Ministry of Public Health</li>
+  <li>Uses 100% organic herbal products</li>
+  <li>Clean, safe, SHA Plus+ standard</li>
+</ul>`,
+                'zh': `<h2>关于我们</h2>
+<h1>Porjai Massage</h1>
+<p>我们致力于传承传统泰式按摩的智慧，结合现代水疗服务，为所有客户提供真正的放松体验。我们所有的治疗师都经过培训并获得专业认证。</p>
+<ul>
+  <li>治疗师获得公共卫生部认证</li>
+  <li>使用100%有机草药产品</li>
+  <li>清洁、安全、SHA Plus+标准</li>
+</ul>`,
+                'ko': `<h2>회사 소개</h2>
+<h1>Porjai Massage</h1>
+<p>우리는 전통 태국 마사지의 지혜를 보존하고 현대적인 스파 서비스와 결합하여 모든 고객에게 진정한 휴식을 제공하는 데 전념하고 있습니다. 우리의 모든 치료사는 전문 표준에 따라 교육을 받고 인증을 받았습니다.</p>
+<ul>
+  <li>치료사는 보건복지부 인증을 받았습니다</li>
+  <li>100% 유기농 허브 제품 사용</li>
+  <li>깨끗하고 안전하며 SHA Plus+ 표준</li>
+</ul>`,
+                'ja': `<h2>私たちについて</h2>
+<h1>Porjai Massage</h1>
+<p>私たちは伝統的なタイマッサージの知恵を保存し、現代的なスパサービスと組み合わせて、すべてのお客様に真のリラクゼーションを提供することに取り組んでいます。私たちのすべてのセラピストは、専門的な基準に従って訓練され、認定されています。</p>
+<ul>
+  <li>セラピストは厚生労働省の認定を受けています</li>
+  <li>100%オーガニックハーブ製品を使用</li>
+  <li>清潔で安全、SHA Plus+基準</li>
+</ul>`
+            };
+            return defaults[lang] || defaults['th'];
+        }
+
+        function showAboutMessage(message, type) {
+            const successDiv = document.getElementById('about-success');
+            const errorDiv = document.getElementById('about-error');
+            
+            if (type === 'success') {
+                document.getElementById('about-success-text').textContent = message;
+                successDiv.classList.remove('hidden');
+                errorDiv.classList.add('hidden');
+                setTimeout(() => successDiv.classList.add('hidden'), 3000);
+            } else {
+                document.getElementById('about-error-text').textContent = message;
+                errorDiv.classList.remove('hidden');
+                successDiv.classList.add('hidden');
+                setTimeout(() => errorDiv.classList.add('hidden'), 5000);
+            }
+        }
+
+        // Auto translate function - make it global for onclick
+        window.autoTranslate = async function(targetLang) {
+            console.log('🔄 autoTranslate called for:', targetLang);
+            
+            const sourceText = document.getElementById('about-content-th-text').value.trim();
+            console.log('📝 Source text length:', sourceText.length);
+            
+            if (!sourceText) {
+                showAboutMessage('กรุณากรอกข้อความภาษาไทยก่อน', 'error');
+                return;
+            }
+
+            const targetTextarea = document.getElementById(`about-content-${targetLang}-text`);
+            if (!targetTextarea) {
+                console.log('❌ Target textarea not found');
+                return;
+            }
+
+            // Show loading
+            const originalValue = targetTextarea.value;
+            targetTextarea.value = 'กำลังแปล...';
+            targetTextarea.disabled = true;
+
+            try {
+                console.log('📤 Sending translation request...');
+                const response = await fetch(`${API_BASE_URL}/admin/about/translate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        text: sourceText,
+                        target_lang: targetLang
+                    })
+                });
+
+                console.log('📥 Response status:', response.status);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('✅ Translation success:', data);
+                    targetTextarea.value = data.translated_text || originalValue;
+                    showAboutMessage('แปลสำเร็จ', 'success');
+                } else if (response.status === 429) {
+                    console.log('⚠️ Translation quota exceeded');
+                    targetTextarea.value = originalValue;
+                    showAboutMessage('⚠️ Quota การแปลหมดแล้ว กรุณาลองใหม่พรุ่งนี้ หรือแปลเอง', 'error');
+                } else {
+                    const errorData = await response.text();
+                    console.log('❌ Translation failed:', errorData);
+                    targetTextarea.value = originalValue;
+                    showAboutMessage('ไม่สามารถแปลได้ กรุณาแปลเอง', 'error');
+                }
+            } catch (error) {
+                console.error('❌ Error translating:', error);
+                targetTextarea.value = originalValue;
+                showAboutMessage('เกิดข้อผิดพลาดในการแปล', 'error');
+            } finally {
+                targetTextarea.disabled = false;
+            }
+        }
+
+        // About form submit
+        const aboutForm = document.getElementById('about-form');
+        if (aboutForm) {
+            aboutForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const contentTh = document.getElementById('about-content-th-text').value.trim();
+                const contentEn = document.getElementById('about-content-en-text').value.trim();
+                const contentZh = document.getElementById('about-content-zh-text').value.trim();
+                const contentKo = document.getElementById('about-content-ko-text').value.trim();
+                const contentJa = document.getElementById('about-content-ja-text').value.trim();
+                
+                if (!contentTh) {
+                    showAboutMessage('กรุณากรอกข้อความภาษาไทย (จำเป็น)', 'error');
+                    return;
+                }
+
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังบันทึก...';
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/admin/about`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        },
+                        body: JSON.stringify({ 
+                            content_th: contentTh,
+                            content_en: contentEn || '',
+                            content_zh: contentZh || '',
+                            content_ko: contentKo || '',
+                            content_ja: contentJa || ''
+                        })
+                    });
+
+                    if (response.status === 401 || response.status === 403) {
+                        localStorage.removeItem('admin_token');
+                        localStorage.removeItem('admin_user');
+                        window.location.href = '/admin/login.html';
+                        return;
+                    }
+
+                    if (response.ok) {
+                        showAboutMessage('บันทึกข้อมูลสำเร็จ', 'success');
+                    } else {
+                        const data = await response.json();
+                        showAboutMessage(data.error || 'ไม่สามารถบันทึกข้อมูลได้', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error saving about content:', error);
+                    showAboutMessage('เกิดข้อผิดพลาดในการบันทึก', 'error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-save mr-2"></i>บันทึก';
+                }
+            });
+        }
+
+        // Reset button
+        const aboutResetBtn = document.getElementById('about-reset');
+        if (aboutResetBtn) {
+            aboutResetBtn.addEventListener('click', () => {
+                if (confirm('คุณต้องการรีเซ็ตข้อความกลับเป็นค่าเริ่มต้นหรือไม่? (ทุกภาษา)')) {
+                    document.getElementById('about-content-th-text').value = getDefaultAboutContent('th');
+                    document.getElementById('about-content-en-text').value = getDefaultAboutContent('en');
+                    document.getElementById('about-content-zh-text').value = getDefaultAboutContent('zh');
+                    document.getElementById('about-content-ko-text').value = getDefaultAboutContent('ko');
+                    document.getElementById('about-content-ja-text').value = getDefaultAboutContent('ja');
+                }
+            });
+        }
+
+        // Load on page load
+        loadBookings();
+        
+        // Auto refresh every 30 seconds
+        setInterval(() => {
+            if (!document.getElementById('content-bookings').classList.contains('hidden')) {
+                loadBookings();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
+

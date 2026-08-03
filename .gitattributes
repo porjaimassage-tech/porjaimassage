@@ -1,0 +1,42 @@
+# Force LF line endings for text files in production deployment
+
+# Shell scripts must use LF (Unix line endings)
+*.sh text eol=lf
+
+# Docker files
+Dockerfile text eol=lf
+docker-compose.yml text eol=lf
+.dockerignore text eol=lf
+
+# Configuration files
+*.conf text eol=lf
+*.config text eol=lf
+nginx.conf text eol=lf
+
+# Environment files
+.env text eol=lf
+.env.* text eol=lf
+
+# SQL files
+*.sql text eol=lf
+
+# Web files (can use LF for consistency)
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+
+# Markdown files
+*.md text eol=lf
+
+# Binary files (no conversion)
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.tar binary
+*.gz binary
+*.tgz binary

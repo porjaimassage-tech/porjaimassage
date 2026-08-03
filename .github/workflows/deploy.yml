@@ -1,0 +1,29 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Auto Deploy
+    # ใช้ self-hosted runner ที่ติดตั้งบน Server จริงของคุณ
+    runs-on: self-hosted
+    
+    steps:
+      - name: Pull latest code
+        run: |
+          # เข้าไปยังโฟลเดอร์โปรเจกต์ของคุณบนเซิร์ฟเวอร์
+          # (เปลี่ยน /path/to/your/project เป็นที่อยู่โฟลเดอร์จริงของคุณ เช่น /home/user/porjaimassage)
+          cd /path/to/your/project
+          
+          # ดึงโค้ดล่าสุดจาก GitHub
+          git pull origin main
+          
+      - name: Restart Docker Compose
+        run: |
+          cd /path/to/your/project
+          
+          # สั่ง Build และ Restart Container ใหม่
+          docker-compose up -d --build
